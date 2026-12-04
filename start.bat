@@ -1,5 +1,5 @@
 @echo off
-title Patchdesk
+title Kivra
 cd /d "%~dp0"
 set PY=
 python --version >nul 2>nul && set PY=python
@@ -15,7 +15,7 @@ echo Duke ngarkuar te dhenat demo...
 %PY% seed.py
 
 echo.
-echo Patchdesk po niset. Mos e mbyll kete dritare.
+echo Kivra po niset. Mos e mbyll kete dritare.
 echo Adresa: http://localhost:5000
 echo Hyrje: admin@patchdesk.local   Fjalekalimi: Patchdesk!2026
 echo Per ta ndaluar shtyp Ctrl+C ose mbyll kete dritare.

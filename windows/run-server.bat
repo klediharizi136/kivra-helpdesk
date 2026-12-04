@@ -1,5 +1,5 @@
 @echo off
-rem Wird von der geplanten Aufgabe "Patchdesk" gestartet.
+rem Wird von der geplanten Aufgabe "Kivra" gestartet.
 set ROOT=%~dp0..\..
 call "%ROOT%\config.bat"
 cd /d "%ROOT%\app"

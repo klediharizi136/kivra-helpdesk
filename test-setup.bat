@@ -1,5 +1,5 @@
 @echo off
-title Patchdesk - Test Ersteinrichtung
+title Kivra - Test Ersteinrichtung
 cd /d "%~dp0"
 set PY=
 python --version >nul 2>nul && set PY=python
@@ -14,7 +14,7 @@ set PATCHDESK_DATA=%~dp0test-data
 if not exist "%PATCHDESK_DATA%" mkdir "%PATCHDESK_DATA%"
 
 echo.
-echo Patchdesk po niset (faqja e konfigurimit). Mos e mbyll kete dritare.
+echo Kivra po niset (faqja e konfigurimit). Mos e mbyll kete dritare.
 echo Per ta filluar testin nga e para: mbylle dhe fshi folderin test-data.
 echo.
 %PY% -c "import time; from patchdesk import create_app; create_app(); print('Kodi i konfigurimit:', open(r'%PATCHDESK_DATA%\setup-code.txt').read().strip() if __import__('os').path.exists(r'%PATCHDESK_DATA%\setup-code.txt') else '(konfigurimi u krye tashme)')"

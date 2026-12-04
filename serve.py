@@ -14,7 +14,7 @@ def main():
     host = os.environ.get("PATCHDESK_HOST", "0.0.0.0")
     port = int(os.environ.get("PATCHDESK_PORT", "8000"))
     app = create_app()
-    print("Patchdesk laeuft auf http://%s:%d (Beenden mit Strg+C)" % (host, port), flush=True)
+    print("Kivra laeuft auf http://%s:%d (Beenden mit Strg+C)" % (host, port), flush=True)
     serve(app, host=host, port=port, threads=8, ident="patchdesk")
 
 

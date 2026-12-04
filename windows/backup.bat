@@ -1,5 +1,5 @@
 @echo off
-rem Taegliches Backup (geplante Aufgabe "Patchdesk Backup") - kann auch von Hand gestartet werden.
+rem Taegliches Backup (geplante Aufgabe "Kivra Backup") - kann auch von Hand gestartet werden.
 set ROOT=%~dp0..\..
 call "%ROOT%\config.bat"
 cd /d "%ROOT%\app"

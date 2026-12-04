@@ -10,8 +10,8 @@
     </SearchPath>
     <WorkingDirectory>.</WorkingDirectory>
     <OutputPath>.</OutputPath>
-    <Name>Patchdesk</Name>
-    <RootNamespace>Patchdesk</RootNamespace>
+    <Name>Kivra</Name>
+    <RootNamespace>Kivra</RootNamespace>
     <LaunchProvider>Standard Python launcher</LaunchProvider>
     <EnableNativeCodeDebugging>False</EnableNativeCodeDebugging>
     <PublishUrl>.</PublishUrl>

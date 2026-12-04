@@ -1,12 +1,12 @@
-# Kivra (Patchdesk)
+# Kivra
 
 <img src="docs/kivra-logo.png" alt="Kivra" width="160">
 
-> **Live-Demo:** https://kledjan.pythonanywhere.com · Produktname, Logo und Farbe sind pro Installation einstellbar (Branding); „Patchdesk“ ist der interne Projektname.
+> **Live-Demo:** https://kledjan.pythonanywhere.com · Produktname, Logo und Farbe sind pro Installation einstellbar (Branding).
 
 **Deutsch** · [English](#english)
 
-Patchdesk ist ein vollständiges Helpdesk- und Ticketsystem für die IT: Python (Flask) + SQLite, zweisprachige Oberfläche (Deutsch/Englisch), helles und dunkles Design, SLA-Überwachung, Kanban-Board und Benachrichtigungen. Es läuft ohne Datenbankserver und ohne Build-Schritt.
+Kivra ist ein vollständiges Helpdesk- und Ticketsystem für die IT: Python (Flask) + SQLite, zweisprachige Oberfläche (Deutsch/Englisch), helles und dunkles Design, SLA-Überwachung, Kanban-Board und Benachrichtigungen. Es läuft ohne Datenbankserver und ohne Build-Schritt.
 
 ![Übersicht](docs/dashboard-de.png)
 
@@ -41,7 +41,7 @@ Patchdesk ist ein vollständiges Helpdesk- und Ticketsystem für die IT: Python 
 ### Visual Studio 2022
 
 1. Workload **„Python-Entwicklung“** im Visual Studio Installer aktivieren.
-2. `Patchdesk.sln` öffnen.
+2. `Kivra.sln` öffnen.
 3. Im Projektmappen-Explorer: **Python-Umgebungen → Rechtsklick → „Aus requirements.txt installieren“** (oder „Virtuelle Umgebung hinzufügen“).
 4. Im Terminal (Ansicht → Terminal) einmalig Demo-Daten laden: `python seed.py`
 5. **F5** drücken und `http://localhost:5000` öffnen.
@@ -134,9 +134,9 @@ Für den produktiven Einsatz hinter einem Reverse-Proxy (nginx, IIS) einen WSGI-
 
 <a id="english"></a>
 
-# Patchdesk (English)
+# Kivra (English)
 
-Patchdesk is a complete IT helpdesk and ticketing system: Python (Flask) + SQLite, bilingual UI (German/English), light and dark theme, SLA tracking, Kanban board and notifications. It needs no database server and no build step.
+Kivra is a complete IT helpdesk and ticketing system: Python (Flask) + SQLite, bilingual UI (German/English), light and dark theme, SLA tracking, Kanban board and notifications. It needs no database server and no build step.
 
 ![Dashboard](docs/dashboard-en-dark.png)
 
@@ -171,7 +171,7 @@ Patchdesk is a complete IT helpdesk and ticketing system: Python (Flask) + SQLit
 ### Visual Studio 2022
 
 1. Enable the **"Python development"** workload in the Visual Studio Installer.
-2. Open `Patchdesk.sln`.
+2. Open `Kivra.sln`.
 3. In Solution Explorer: **Python Environments → right-click → "Install from requirements.txt"** (or "Add virtual environment").
 4. Load the demo data once from the terminal (View → Terminal): `python seed.py`
 5. Press **F5** and open `http://localhost:5000`.

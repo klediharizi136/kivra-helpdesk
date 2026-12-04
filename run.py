@@ -1,4 +1,4 @@
-"""Startet Patchdesk:  python run.py   →  http://localhost:5000"""
+"""Startet Kivra:  python run.py   →  http://localhost:5000"""
 import os
 
 from patchdesk import create_app

@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "dokumentation"
 VERSION = (ROOT / "VERSION").read_text().strip()
-PRODUCT = "Patchdesk"
+PRODUCT = "Kivra"
 
 CSS = """
 @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
@@ -48,12 +48,12 @@ INSTALL = """
 <h2>1. Überblick</h2>
 <p>%(p)s ist ein Ticketsystem (Helpdesk) für Ihre IT. Es läuft als Webanwendung auf einem Rechner in Ihrem Netzwerk. Mitarbeiter öffnen es im Browser, der Support bearbeitet Anfragen, der Administrator verwaltet Benutzer und Einstellungen. Es wird nichts auf den Arbeitsplatz-PCs installiert.</p>
 <table><tr><th>Ordner</th><th>Inhalt</th></tr>
-<tr><td><code>C:\\Patchdesk\\app</code></td><td>Programm (wird bei Updates ausgetauscht)</td></tr>
-<tr><td><code>C:\\Patchdesk\\data</code></td><td>Ihre Daten: Datenbank, Anhänge, Logo, Schlüssel – <b>nie löschen</b></td></tr>
-<tr><td><code>C:\\Patchdesk\\backups</code></td><td>Automatische Sicherungen (ZIP)</td></tr>
-<tr><td><code>C:\\Patchdesk\\logs</code></td><td>Protokolle (server.log, backup.log)</td></tr>
-<tr><td><code>C:\\Patchdesk\\venv</code></td><td>Python-Umgebung</td></tr>
-<tr><td><code>C:\\Patchdesk\\config.bat</code></td><td>Port, Backup-Ziel, HTTPS-Schalter</td></tr></table>
+<tr><td><code>C:\\Kivra\\app</code></td><td>Programm (wird bei Updates ausgetauscht)</td></tr>
+<tr><td><code>C:\\Kivra\\data</code></td><td>Ihre Daten: Datenbank, Anhänge, Logo, Schlüssel – <b>nie löschen</b></td></tr>
+<tr><td><code>C:\\Kivra\\backups</code></td><td>Automatische Sicherungen (ZIP)</td></tr>
+<tr><td><code>C:\\Kivra\\logs</code></td><td>Protokolle (server.log, backup.log)</td></tr>
+<tr><td><code>C:\\Kivra\\venv</code></td><td>Python-Umgebung</td></tr>
+<tr><td><code>C:\\Kivra\\config.bat</code></td><td>Port, Backup-Ziel, HTTPS-Schalter</td></tr></table>
 
 <h2>2. Voraussetzungen</h2>
 <ul><li>Windows Server 2016 oder neuer, oder Windows 10/11 (der Rechner muss dauerhaft laufen)</li>
@@ -64,15 +64,15 @@ INSTALL = """
 <li>Ca. 1 GB freier Speicher plus Platz für Anhänge und Backups</li></ul>
 
 <h2>3. Installation</h2>
-<ol><li>Das Installationspaket (ZIP) auf dem Server entpacken, z. B. nach <code>C:\\Temp\\Patchdesk</code>.</li>
+<ol><li>Das Installationspaket (ZIP) auf dem Server entpacken, z. B. nach <code>C:\\Temp\\Kivra</code>.</li>
 <li>Im Ordner <code>windows</code> die Datei <b>install.bat</b> mit Rechtsklick → <b>„Als Administrator ausführen“</b> starten.</li>
-<li>Das Skript legt die Ordner an, installiert die Pakete, richtet die Firewall-Regel ein, erstellt die Windows-Aufgaben <i>Patchdesk</i> (startet mit Windows, startet sich bei Fehlern neu) und <i>Patchdesk Backup</i> (täglich 02:00 Uhr) und startet das System.</li>
+<li>Das Skript legt die Ordner an, installiert die Pakete, richtet die Firewall-Regel ein, erstellt die Windows-Aufgaben <i>Kivra</i> (startet mit Windows, startet sich bei Fehlern neu) und <i>Kivra Backup</i> (täglich 02:00 Uhr) und startet das System.</li>
 <li>Am Ende zeigt das Fenster die Adresse und den <b>Einrichtungscode</b> (z. B. <code>A1B2-C3D4</code>). Der Browser öffnet sich automatisch.</li></ol>
-<div class="tip">Anderer Ort oder Port: <code>powershell -ExecutionPolicy Bypass -File install.ps1 -Root D:\\Patchdesk -Port 8080</code></div>
+<div class="tip">Anderer Ort oder Port: <code>powershell -ExecutionPolicy Bypass -File install.ps1 -Root D:\\Kivra -Port 8080</code></div>
 
 <h2>4. Ersteinrichtung im Browser</h2>
 <p>Beim ersten Aufruf erscheint die Seite <b>„Ersteinrichtung“</b>. Dort tragen Sie ein:</p>
-<ol><li><b>Einrichtungscode</b> – aus dem Installationsfenster oder aus der Datei <code>C:\\Patchdesk\\data\\setup-code.txt</code>. Er verhindert, dass Unbefugte im Netzwerk die Einrichtung übernehmen.</li>
+<ol><li><b>Einrichtungscode</b> – aus dem Installationsfenster oder aus der Datei <code>C:\\Kivra\\data\\setup-code.txt</code>. Er verhindert, dass Unbefugte im Netzwerk die Einrichtung übernehmen.</li>
 <li><b>Firmenname und Farbe</b> – erscheinen überall im System und in E-Mails. Das Logo laden Sie danach unter <i>Erscheinungsbild</i> hoch.</li>
 <li><b>Betreiberdaten</b> – Anschrift und Kontakt-E-Mail der Firma; sie erscheinen im Impressum und in der Datenschutzerklärung. Vertretungsberechtigte, Handelsregister und USt-IdNr. ergänzen Sie danach unter <i>Rechtliches</i>.</li>
 <li><b>Administrator</b> – Name, E-Mail, Passwort (mindestens 8 Zeichen, kein einfaches Passwort).</li>
@@ -83,7 +83,7 @@ INSTALL = """
 
 <h2>5. Zugriff im Netzwerk und HTTPS</h2>
 <p>Die Installation ist über <code>http://SERVERNAME:8000</code> erreichbar. Die Firewall-Regel gilt für Domänen- und Privatnetz. Empfehlung: einen DNS-Eintrag (z. B. <code>helpdesk.firma.local</code>) anlegen und diese Adresse unter <i>E-Mail &amp; Adresse</i> als „Adresse dieser Installation“ eintragen.</p>
-<p><b>Im internen Netz</b> ist http üblich. <b>Für den Zugriff über das Internet</b> oder wenn Passwörter nicht im Klartext übers Netz gehen sollen, setzen Sie einen Reverse-Proxy mit Zertifikat davor (z. B. IIS mit URL Rewrite/ARR, Caddy oder nginx) und stellen in <code>C:\\Patchdesk\\config.bat</code> um:</p>
+<p><b>Im internen Netz</b> ist http üblich. <b>Für den Zugriff über das Internet</b> oder wenn Passwörter nicht im Klartext übers Netz gehen sollen, setzen Sie einen Reverse-Proxy mit Zertifikat davor (z. B. IIS mit URL Rewrite/ARR, Caddy oder nginx) und stellen in <code>C:\\Kivra\\config.bat</code> um:</p>
 <pre>set PATCHDESK_HTTPS=1
 set PATCHDESK_TRUST_PROXY=1</pre>
 <p>Danach Dienst neu starten (<code>windows\\restart-service.bat</code> als Administrator) und die Adresse in den Einstellungen auf <code>https://…</code> ändern. Der Port 8000 sollte dann nur noch lokal erreichbar sein.</p>
@@ -97,22 +97,22 @@ set PATCHDESK_TRUST_PROXY=1</pre>
 <p>Das Passwort wird in der Datenbank gespeichert; der Ordner <code>data</code> sollte daher nur für Administratoren zugänglich sein. Ohne E-Mail-Server funktioniert alles außer Mail-Zustellung; Mails sind unter <i>E-Mail-Ausgang</i> einsehbar.</p>
 
 <h2>7. Datensicherung</h2>
-<ul><li><b>Automatisch:</b> täglich um 02:00 Uhr erstellt die Aufgabe <i>Patchdesk Backup</i> ein ZIP in <code>C:\\Patchdesk\\backups</code> (Datenbank, Anhänge, Logo, Schlüssel). Backups werden 14 Tage aufbewahrt, die letzten 3 bleiben immer.</li>
-<li><b>Zweites Ziel (dringend empfohlen):</b> In <code>config.bat</code> die Zeile <code>set PATCHDESK_BACKUP_COPY=\\\\NAS\\Sicherungen\\Patchdesk</code> aktivieren. Backups auf demselben Laufwerk schützen nicht vor Festplattendefekt.</li>
+<ul><li><b>Automatisch:</b> täglich um 02:00 Uhr erstellt die Aufgabe <i>Kivra Backup</i> ein ZIP in <code>C:\\Kivra\\backups</code> (Datenbank, Anhänge, Logo, Schlüssel). Backups werden 14 Tage aufbewahrt, die letzten 3 bleiben immer.</li>
+<li><b>Zweites Ziel (dringend empfohlen):</b> In <code>config.bat</code> die Zeile <code>set PATCHDESK_BACKUP_COPY=\\\\NAS\\Sicherungen\\Kivra</code> aktivieren. Backups auf demselben Laufwerk schützen nicht vor Festplattendefekt.</li>
 <li><b>Manuell:</b> <code>windows\\backup.bat</code> ausführen. Ergebnis steht in <code>logs\\backup.log</code>.</li>
 <li><b>Kontrolle:</b> Prüfen Sie regelmäßig, ob neue Dateien im Backup-Ordner liegen.</li></ul>
 <h3>Wiederherstellung</h3>
-<p>Als Administrator in einer Eingabeaufforderung: <code>C:\\Patchdesk\\app\\windows\\restore.bat C:\\Patchdesk\\backups\\patchdesk-backup-…zip</code>. Das System wird gestoppt, die Daten werden zurückgespielt und das System wird neu gestartet. Der bisherige Datenstand bleibt als Ordner <code>data.vor-restore-…</code> erhalten.</p>
+<p>Als Administrator in einer Eingabeaufforderung: <code>C:\\Kivra\\app\\windows\\restore.bat C:\\Kivra\\backups\\patchdesk-backup-…zip</code>. Das System wird gestoppt, die Daten werden zurückgespielt und das System wird neu gestartet. Der bisherige Datenstand bleibt als Ordner <code>data.vor-restore-…</code> erhalten.</p>
 <div class="note">Testen Sie die Wiederherstellung einmal nach der Einrichtung – ein ungetestetes Backup ist keine Garantie.</div>
 
 <h2>8. Update auf eine neue Version</h2>
 <ol><li>Update-ZIP vom Anbieter auf den Server kopieren.</li>
-<li>Als Administrator ausführen: <code>C:\\Patchdesk\\app\\windows\\update.bat C:\\Pfad\\patchdesk-update.zip</code></li></ol>
+<li>Als Administrator ausführen: <code>C:\\Kivra\\app\\windows\\update.bat C:\\Pfad\\patchdesk-update.zip</code></li></ol>
 <p>Das Skript sichert zuerst die Daten, stoppt das System, tauscht nur das Programm aus (<code>data</code> bleibt unberührt), aktualisiert Pakete, startet neu und prüft den Betrieb. Bei einem Fehler wird <b>automatisch der alte Stand wiederhergestellt</b>. Der vorherige Programmstand bleibt als <code>app.alt-…</code> erhalten. Planen Sie Updates außerhalb der Arbeitszeit; die Unterbrechung dauert ca. 1–2 Minuten.</p>
 
 <h2>9. Betrieb und Fehlersuche</h2>
 <table><tr><th>Problem</th><th>Lösung</th></tr>
-<tr><td>Seite nicht erreichbar</td><td>Läuft die Aufgabe <i>Patchdesk</i> (Aufgabenplanung)? Dann <code>restart-service.bat</code>. Log: <code>logs\\server.log</code>. Firewall/Port prüfen.</td></tr>
+<tr><td>Seite nicht erreichbar</td><td>Läuft die Aufgabe <i>Kivra</i> (Aufgabenplanung)? Dann <code>restart-service.bat</code>. Log: <code>logs\\server.log</code>. Firewall/Port prüfen.</td></tr>
 <tr><td>„Python nicht gefunden“ bei der Installation</td><td>Python 3.10+ von python.org installieren, Haken „Add python.exe to PATH“, Installation erneut starten. Den Microsoft-Store-Platzhalter nicht verwenden.</td></tr>
 <tr><td>Pakete lassen sich nicht installieren</td><td>Internet/Proxy des Servers prüfen. Hinter einem Proxy vorher <code>set HTTPS_PROXY=http://proxy:port</code> setzen.</td></tr>
 <tr><td>Port bereits belegt</td><td>Anderen Port wählen: in <code>config.bat</code> <code>PATCHDESK_PORT</code> ändern, Firewall-Regel anpassen, Dienst neu starten.</td></tr>
@@ -121,7 +121,7 @@ set PATCHDESK_TRUST_PROXY=1</pre>
 <tr><td>Administrator-Passwort vergessen</td><td>Auf der Anmeldeseite „Passwort vergessen“ nutzen (E-Mail muss eingerichtet sein) oder neuen Administrator per <code>venv\\Scripts\\python.exe app\\create_admin.py</code> anlegen.</td></tr></table>
 
 <h2>10. Deinstallation</h2>
-<p><code>windows\\uninstall.bat</code> als Administrator entfernt Aufgaben und Firewall-Regel. Der Ordner <code>C:\\Patchdesk</code> mit Daten und Backups bleibt erhalten und kann bei Bedarf von Hand gelöscht werden. Beachten Sie Aufbewahrungs- und Löschpflichten für personenbezogene Daten.</p>
+<p><code>windows\\uninstall.bat</code> als Administrator entfernt Aufgaben und Firewall-Regel. Der Ordner <code>C:\\Kivra</code> mit Daten und Backups bleibt erhalten und kann bei Bedarf von Hand gelöscht werden. Beachten Sie Aufbewahrungs- und Löschpflichten für personenbezogene Daten.</p>
 """ % {"p": PRODUCT}
 
 ADMIN = """

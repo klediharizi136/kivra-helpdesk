@@ -1,5 +1,5 @@
 @echo off
-rem Patchdesk - Installation (als Administrator ausfuehren)
+rem Kivra - Installation (als Administrator ausfuehren)
 net session >nul 2>&1
 if errorlevel 1 (
   echo.

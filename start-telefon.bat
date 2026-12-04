@@ -1,5 +1,5 @@
 @echo off
-title Patchdesk (telefon)
+title Kivra (telefon)
 cd /d "%~dp0"
 set PY=
 python --version >nul 2>nul && set PY=python

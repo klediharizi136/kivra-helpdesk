@@ -19,7 +19,7 @@ def restore(zip_path, data, now=None):
         with zipfile.ZipFile(zip_path) as z:
             names = z.namelist()
             if "data/patchdesk.sqlite" not in names:
-                raise RuntimeError("Das ist kein Patchdesk-Backup (data/patchdesk.sqlite fehlt).")
+                raise RuntimeError("Das ist kein Kivra-Backup (data/patchdesk.sqlite fehlt).")
             for n in names:  # keine Pfade außerhalb des Zielordners zulassen
                 if n.startswith("/") or ".." in n.split("/"):
                     raise RuntimeError("Unsicherer Pfad im Backup: " + n)

@@ -1,7 +1,7 @@
-# Patchdesk - Installation auf Windows Server / Windows 10/11
-# Aufruf (als Administrator):  install.bat   oder   install.ps1 -Root D:\Patchdesk -Port 8000
+# Kivra - Installation auf Windows Server / Windows 10/11
+# Aufruf (als Administrator):  install.bat   oder   install.ps1 -Root D:\Kivra -Port 8000
 param(
-  [string]$Root = "C:\Patchdesk",
+  [string]$Root = "C:\Kivra",
   [int]$Port = 8000
 )
 $ErrorActionPreference = "Stop"
@@ -10,7 +10,7 @@ $Package = (Get-Item $PSScriptRoot).Parent.FullName
 function Fail($msg) { Write-Host ""; Write-Host "FEHLER: $msg" -ForegroundColor Red; exit 1 }
 function Step($msg) { Write-Host ""; Write-Host "==> $msg" -ForegroundColor Cyan }
 
-Write-Host "Patchdesk-Installation nach $Root (Port $Port)"
+Write-Host "Kivra-Installation nach $Root (Port $Port)"
 
 # 1. Python suchen (mindestens 3.10; der Windows-Store-Platzhalter zaehlt nicht)
 Step "Python pruefen"
@@ -51,12 +51,12 @@ $cfg = Join-Path $Root "config.bat"
 if (-not (Test-Path $cfg)) {
 @"
 @echo off
-rem Patchdesk-Konfiguration. Nach Aenderungen: Aufgabe 'Patchdesk' neu starten (restart-service.bat).
+rem Kivra-Konfiguration. Nach Aenderungen: Aufgabe 'Kivra' neu starten (restart-service.bat).
 set PATCHDESK_DATA=$Root\data
 set PATCHDESK_BACKUP_DIR=$Root\backups
 set PATCHDESK_BACKUP_KEEP_DAYS=14
 rem Optional: zweites Backup-Ziel, z. B. Netzlaufwerk oder USB-Platte
-rem set PATCHDESK_BACKUP_COPY=\\NAS\Sicherungen\Patchdesk
+rem set PATCHDESK_BACKUP_COPY=\\NAS\Sicherungen\Kivra
 set PATCHDESK_HOST=0.0.0.0
 set PATCHDESK_PORT=$Port
 rem Auf 1 setzen, sobald die Seite nur ueber https:// erreichbar ist (z. B. hinter IIS/nginx/Caddy):
@@ -68,8 +68,8 @@ set PATCHDESK_TRUST_PROXY=0
 
 # 6. Firewall
 Step "Firewall-Regel fuer Port $Port"
-Get-NetFirewallRule -DisplayName "Patchdesk" -ErrorAction SilentlyContinue | Remove-NetFirewallRule
-New-NetFirewallRule -DisplayName "Patchdesk" -Direction Inbound -Protocol TCP -LocalPort $Port -Action Allow -Profile Domain,Private | Out-Null
+Get-NetFirewallRule -DisplayName "Kivra" -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+New-NetFirewallRule -DisplayName "Kivra" -Direction Inbound -Protocol TCP -LocalPort $Port -Action Allow -Profile Domain,Private | Out-Null
 Write-Host "Eingehend erlaubt fuer Domaenen- und Privatnetz (nicht fuer oeffentliche Netze)."
 
 # 7. Geplante Aufgaben: Dienst (Start mit Windows, automatischer Neustart) + taegliches Backup
@@ -78,27 +78,27 @@ $winDir = Join-Path $Root "app\windows"
 $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
 $svcAction = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c `"$winDir\run-server.bat`""
 $svcSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -RestartCount 99 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
-Register-ScheduledTask -TaskName "Patchdesk" -Action $svcAction -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $principal -Settings $svcSettings -Force | Out-Null
+Register-ScheduledTask -TaskName "Kivra" -Action $svcAction -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $principal -Settings $svcSettings -Force | Out-Null
 $bkAction = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c `"$winDir\backup.bat`""
 $bkSettings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2)
-Register-ScheduledTask -TaskName "Patchdesk Backup" -Action $bkAction -Trigger (New-ScheduledTaskTrigger -Daily -At "02:00") -Principal $principal -Settings $bkSettings -Force | Out-Null
+Register-ScheduledTask -TaskName "Kivra Backup" -Action $bkAction -Trigger (New-ScheduledTaskTrigger -Daily -At "02:00") -Principal $principal -Settings $bkSettings -Force | Out-Null
 
 # 8. Starten und pruefen
-Step "Patchdesk starten"
-Start-ScheduledTask -TaskName "Patchdesk"
+Step "Kivra starten"
+Start-ScheduledTask -TaskName "Kivra"
 $ok = $false
 for ($i = 0; $i -lt 40; $i++) {
   Start-Sleep -Seconds 1
   try { $r = Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:$Port/healthz" -TimeoutSec 3; if ($r.StatusCode -eq 200) { $ok = $true; break } } catch { }
 }
-if (-not $ok) { Fail "Patchdesk antwortet nicht. Bitte $Root\logs\server.log ansehen." }
+if (-not $ok) { Fail "Kivra antwortet nicht. Bitte $Root\logs\server.log ansehen." }
 
 $codeFile = Join-Path $Root "data\setup-code.txt"
 $code = if (Test-Path $codeFile) { (Get-Content $codeFile -Raw).Trim() } else { "(bereits eingerichtet)" }
 $hostName = [System.Net.Dns]::GetHostName()
 Write-Host ""
 Write-Host "=====================================================" -ForegroundColor Green
-Write-Host " Patchdesk laeuft." -ForegroundColor Green
+Write-Host " Kivra laeuft." -ForegroundColor Green
 Write-Host " Einrichtung im Browser oeffnen:  http://localhost:$Port"
 Write-Host " Von anderen PCs:                 http://${hostName}:$Port"
 Write-Host " Einrichtungscode:                $code"

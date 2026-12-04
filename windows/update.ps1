@@ -1,4 +1,4 @@
-# Patchdesk-Update: sichert zuerst, tauscht das Programm aus, laesst data\ unangetastet,
+# Kivra-Update: sichert zuerst, tauscht das Programm aus, laesst data\ unangetastet,
 # prueft den Start und stellt bei Fehlern automatisch den alten Stand wieder her.
 param([Parameter(Mandatory = $true)][string]$Zip)
 $ErrorActionPreference = "Stop"
@@ -19,8 +19,8 @@ function Test-Health {
   }
   return $false
 }
-function Stop-Patchdesk {
-  Stop-ScheduledTask -TaskName "Patchdesk" -ErrorAction SilentlyContinue
+function Stop-Kivra {
+  Stop-ScheduledTask -TaskName "Kivra" -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 3
   Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Root\venv\*" } | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 1
@@ -32,7 +32,7 @@ Step "Update-Paket entpacken"
 $tmp = Join-Path $env:TEMP ("patchdesk-update-" + [guid]::NewGuid().ToString("N"))
 Expand-Archive -Path $Zip -DestinationPath $tmp -Force
 $init = Get-ChildItem -Path $tmp -Recurse -Filter "__init__.py" | Where-Object { $_.Directory.Name -eq "patchdesk" } | Select-Object -First 1
-if (-not $init) { Remove-Item $tmp -Recurse -Force; Fail "Das ist kein Patchdesk-Paket (Ordner 'patchdesk' fehlt)." }
+if (-not $init) { Remove-Item $tmp -Recurse -Force; Fail "Das ist kein Kivra-Paket (Ordner 'patchdesk' fehlt)." }
 $newSrc = $init.Directory.Parent.FullName
 $oldVer = if (Test-Path "$App\VERSION") { (Get-Content "$App\VERSION" -Raw).Trim() } else { "?" }
 $newVer = if (Test-Path "$newSrc\VERSION") { (Get-Content "$newSrc\VERSION" -Raw).Trim() } else { "?" }
@@ -45,15 +45,15 @@ $rc = $LASTEXITCODE
 Pop-Location
 if ($rc -ne 0) { Remove-Item $tmp -Recurse -Force; Fail "Backup fehlgeschlagen - Update abgebrochen, nichts wurde veraendert." }
 
-Step "Patchdesk stoppen und Programm austauschen"
-Stop-Patchdesk
+Step "Kivra stoppen und Programm austauschen"
+Stop-Kivra
 Get-ChildItem $Root -Directory -Filter "app.alt-*" | Remove-Item -Recurse -Force
 $alt = Join-Path $Root ("app.alt-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 Rename-Item -Path $App -NewName (Split-Path $alt -Leaf)
 New-Item -ItemType Directory -Force -Path $App | Out-Null
 robocopy $newSrc $App /E /XD instance backups .git __pycache__ tests .pytest_cache /XF *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) {
-  Remove-Item $App -Recurse -Force; Rename-Item $alt "app"; Start-ScheduledTask -TaskName "Patchdesk"
+  Remove-Item $App -Recurse -Force; Rename-Item $alt "app"; Start-ScheduledTask -TaskName "Kivra"
   Fail "Kopieren fehlgeschlagen - alter Stand wurde wiederhergestellt."
 }
 Remove-Item $tmp -Recurse -Force
@@ -64,17 +64,17 @@ $pipOk = ($LASTEXITCODE -eq 0)
 
 $started = $false
 if ($pipOk) {
-  Step "Patchdesk starten (Datenbank wird bei Bedarf automatisch migriert)"
-  Start-ScheduledTask -TaskName "Patchdesk"
+  Step "Kivra starten (Datenbank wird bei Bedarf automatisch migriert)"
+  Start-ScheduledTask -TaskName "Kivra"
   $started = Test-Health
 }
 if (-not $started) {
   Write-Host "Update fehlgeschlagen - alter Stand wird wiederhergestellt." -ForegroundColor Yellow
-  Stop-Patchdesk
+  Stop-Kivra
   Remove-Item $App -Recurse -Force
   Rename-Item $alt "app"
   & $vpy -m pip install -r (Join-Path $App "requirements-prod.txt") --quiet
-  Start-ScheduledTask -TaskName "Patchdesk"
+  Start-ScheduledTask -TaskName "Kivra"
   if (Test-Health) { Fail "Update fehlgeschlagen. Der alte Stand $oldVer laeuft wieder. Details: $Root\logs\server.log" }
   Fail "Update UND Wiederherstellung fehlgeschlagen. Bitte Support kontaktieren; Backups liegen in $Root\backups."
 }
