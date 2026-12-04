@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('nav.branding') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.branding') }}</h1></div>
+<form method="post" enctype="multipart/form-data" class="stack form-wide" novalidate>
+  {{ csrf() }}
+  <section class="block stack"><p class="muted">{{ t('brand.hint') }}</p>
+    <div class="field"><label for="name">{{ t('brand.name') }}</label><input id="name" name="name" required maxlength="40" value="{{ form.name }}">{{ field_error(errors, 'name') }}</div>
+    <div class="field"><label for="color">{{ t('brand.color') }}</label><input id="color" name="color" type="color" value="{{ form.color }}">{{ field_error(errors, 'color') }}
+      <p class="hint">{{ t('brand.color_hint', default=default_color) }}</p></div>
+    <div class="field"><label for="logo">{{ t('brand.logo') }}</label><input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp">
+      <p class="hint">{{ t('brand.logo_hint') }}</p>{{ field_error(errors, 'logo') }}
+      {% if brand_info.logo %}<p><img class="brand-preview" src="{{ brand_info.logo }}" alt="{{ brand_info.name }}"></p>
+      <label class="check"><input type="checkbox" name="remove_logo" value="1"> {{ t('brand.remove_logo') }}</label>{% endif %}</div>
+    <div class="field"><label for="icon">{{ t('brand.icon') }}</label><input id="icon" name="icon" type="file" accept="image/png,image/jpeg,image/webp">
+      <p class="hint">{{ t('brand.icon_hint') }}</p>{{ field_error(errors, 'icon') }}
+      {% if brand_info.icon %}<p><img class="brand-preview brand-preview-icon" src="{{ brand_info.icon }}" alt=""></p>
+      <label class="check"><input type="checkbox" name="remove_icon" value="1"> {{ t('brand.remove_icon') }}</label>{% endif %}</div></section>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">{{ t('ui.save') }}</button></div>
+</form>
+{% endblock %}

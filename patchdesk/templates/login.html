@@ -1,0 +1,19 @@
+{% extends 'auth_base.html' %}
+{% from '_macros.html' import csrf with context %}
+{% block title %}{{ t('auth.login') }} · {{ brand.name }}{% endblock %}
+{% block auth_form %}
+<h1>{{ t('auth.login') }}</h1>
+<p class="lead">{{ t('auth.login_lead') }}</p>
+{% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="stack" novalidate>
+  {{ csrf() }}
+  <div class="field"><label for="email">{{ t('f.email') }}</label>
+    <input id="email" name="email" type="email" autocomplete="username" required autofocus value="{{ request.form.get('email', '') }}"></div>
+  <div class="field"><label for="password">{{ t('f.password') }}</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required></div>
+  <button class="btn btn-primary btn-block" type="submit">{{ t('auth.login') }}</button>
+</form>
+{% if resend %}<form method="post" action="{{ url_for('auth.verify_resend') }}" class="stack">{{ csrf() }}<input type="hidden" name="email" value="{{ resend }}"><button class="btn btn-block" type="submit">{{ t('verify.resend') }}</button></form>{% endif %}
+<p class="alt"><a href="{{ url_for('auth.forgot') }}">{{ t('forgot.link') }}</a></p>
+<p class="alt">{{ t('auth.no_account') }} <a href="{{ url_for('auth.register') }}">{{ t('auth.register') }}</a></p>
+{% endblock %}

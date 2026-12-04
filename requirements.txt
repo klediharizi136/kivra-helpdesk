@@ -1,0 +1,4 @@
+Flask>=3.0
+pytest>=8.0
+waitress>=3.0
+tzdata; sys_platform == "win32"

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, status_badge, meter, sla_cell, icon, tag_chip with context %}
+{% block title %}{{ tk.id|fmt_no }} {{ tk.title }} · {{ brand.name }}{% endblock %}
+{% macro attlist(items) %}
+{% if items %}<ul class="atts">{% for a in items %}<li><a href="{{ url_for('tickets.attachment', att_id=a.id) }}">{{ icon('clip') }}{{ a.filename }}</a> <small class="muted">{{ (a.size / 1024)|round(1) }} KB</small></li>{% endfor %}</ul>{% endif %}
+{% endmacro %}
+{% block content %}
+{% set staff = current_user.role != 'user' %}
+<div class="page-head ticket-head">
+  <div>
+    <p class="crumb"><a href="{{ url_for('tickets.index') }}">{{ t('nav.tickets_all') if staff else t('nav.tickets_mine') }}</a></p>
+    <h1><span class="tag">{{ tk.id|fmt_no }}</span> {{ tk.title }}</h1>
+  </div>
+  <div class="actions">
+    {% if can_reopen %}<form method="post" action="{{ url_for('tickets.set_status', ticket_id=tk.id) }}">{{ csrf() }}<input type="hidden" name="status" value="open"><button class="btn" type="submit">{{ t('ui.reopen') }}</button></form>{% endif %}
+    {% if can_close %}<form method="post" action="{{ url_for('tickets.set_status', ticket_id=tk.id) }}" data-confirm="{{ t('confirm.close') }}">{{ csrf() }}<input type="hidden" name="status" value="closed"><button class="btn" type="submit">{{ t('ui.close_ticket') }}</button></form>{% endif %}
+  </div>
+</div>
+
+{% if tk.merged_into %}<div class="flash flash-warn" role="status">{{ t('merge.banner') }} <a href="{{ url_for('tickets.detail', ticket_id=tk.merged_into) }}">{{ tk.merged_into|fmt_no }}</a></div>{% endif %}
+<div class="ticket-layout">
+  <div class="thread-col">
+    <article class="msg msg-first">
+      <header><span class="avatar">{{ tk.requester_name|initials }}</span><strong>{{ tk.requester_name }}</strong><span class="muted">{{ tk.created_at|dt }}</span></header>
+      <div class="msg-body">{{ tk.description }}</div>
+      {{ attlist(ticket_atts) }}
+    </article>
+
+    <ol class="thread" aria-label="{{ t('ticket.history') }}">
+    {% for item in timeline %}
+      {% if item.type == 'event' %}
+      <li class="evt"><i class="dot"></i><span>{{ event_text(item.e) }}</span><span class="muted">{{ item.at|dt }}</span></li>
+      {% else %}
+      {% set c = item.c %}
+      <li><article class="msg{{ ' msg-internal' if c.internal }}{{ ' msg-staff' if c.role != 'user' and not c.internal }}">
+        <header><span class="avatar">{{ c.name|initials }}</span><strong>{{ c.name }}</strong>
+          {% if c.role != 'user' %}<span class="role">{{ t('role.' ~ c.role) }}</span>{% endif %}
+          {% if c.internal %}<span class="role role-internal">{{ t('ticket.internal') }}</span>{% endif %}
+          <span class="muted">{{ c.created_at|dt }}</span></header>
+        <div class="msg-body">{{ c.body }}</div>
+        {{ attlist(item.atts) }}
+      </article></li>
+      {% endif %}
+    {% endfor %}
+    </ol>
+
+    {% if tk.rating %}
+    <div class="rated"><strong>{{ t('ticket.rated') }}</strong> <span class="stars-static" aria-label="{{ tk.rating }}/5">{{ '★' * tk.rating }}{{ '☆' * (5 - tk.rating) }}</span>{% if tk.rating_comment %}<p>{{ tk.rating_comment }}</p>{% endif %}</div>
+    {% elif can_rate %}
+    <form class="rate" method="post" action="{{ url_for('tickets.rate', ticket_id=tk.id) }}">
+      {{ csrf() }}
+      <fieldset><legend>{{ t('ticket.rate_prompt') }}</legend>
+        <div class="stars">
+          {% for n in [5, 4, 3, 2, 1] %}<input type="radio" id="star{{ n }}" name="stars" value="{{ n }}" required><label for="star{{ n }}" title="{{ n }}/5"><span class="sr">{{ n }}/5</span>★</label>{% endfor %}
+        </div>
+      </fieldset>
+      <div class="field"><label for="rc">{{ t('ticket.rate_comment') }}</label><input id="rc" name="comment" maxlength="500"></div>
+      <button class="btn" type="submit">{{ t('ui.send_rating') }}</button>
+    </form>
+    {% endif %}
+
+    {% if can_comment %}
+    <form class="reply" id="reply" method="post" enctype="multipart/form-data" action="{{ url_for('tickets.comment', ticket_id=tk.id) }}">
+      {{ csrf() }}
+      <h2>{{ t('ticket.reply') }}</h2>
+      {% if staff and (canned or kb_articles) %}
+      <div class="inserts">
+        {% if canned %}<div class="field inline"><label for="ins-canned">{{ t('canned.insert') }}</label><select id="ins-canned" data-insert="body"><option value="">–</option>{% for c in canned %}<option value="{{ c.id }}" data-text="{{ c.body }}">{{ c.title }}</option>{% endfor %}</select></div>{% endif %}
+        {% if kb_articles %}<div class="field inline"><label for="ins-kb">{{ t('kb.insert') }}</label><select id="ins-kb" data-insert="body"><option value="">–</option>{% for a in kb_articles %}<option value="{{ loop.index }}" data-text="{{ a.title }}: {{ a.url }}">{{ a.title }}</option>{% endfor %}</select></div>{% endif %}
+      </div>{% endif %}
+      <div class="field"><label for="body" class="sr">{{ t('f.message') }}</label><textarea id="body" name="body" rows="5" maxlength="8000" required placeholder="{{ t('hint.reply') }}"></textarea></div>
+      <div class="field"><label for="rfiles">{{ t('f.attachments') }}</label><input id="rfiles" name="files" type="file" multiple data-file-list="rfiles-out"><ul class="file-out" id="rfiles-out" aria-live="polite"></ul></div>
+      <div class="reply-actions">
+        {% if staff %}
+        <label class="check"><input type="checkbox" name="internal" value="1"> {{ t('ticket.internal_note') }}</label>
+        <div class="field inline"><label for="r-status">{{ t('ticket.then_status') }}</label>
+          <select id="r-status" name="status"><option value="">{{ t('ticket.keep_status') }}</option>{% for s in STATUSES %}{% if s != tk.status %}<option value="{{ s }}">{{ t('status.' ~ s) }}</option>{% endif %}{% endfor %}</select></div>
+        {% elif tk.status == 'resolved' %}<p class="hint">{{ t('ticket.reply_reopens') }}</p>{% endif %}
+        <button class="btn btn-primary" type="submit">{{ t('ui.send') }}</button>
+      </div>
+    </form>
+    {% else %}<p class="empty">{{ t('ticket.closed_note') }}</p>{% endif %}
+  </div>
+
+  <aside class="facts-col" aria-label="{{ t('ticket.details') }}">
+    <dl class="facts">
+      <div><dt>{{ t('f.status') }}</dt><dd>{{ status_badge(tk.status) }}</dd></div>
+      <div><dt>{{ t('f.priority') }}</dt><dd>{{ meter(tk.priority, true) }}</dd></div>
+      <div><dt>{{ t('f.category') }}</dt><dd>{{ cat_name(tk) }}</dd></div>
+      <div><dt>{{ t('f.requester') }}</dt><dd>{{ tk.requester_name }}{% if staff %}<br><small class="muted">{{ tk.requester_email }}</small>{% endif %}</dd></div>
+      <div><dt>{{ t('f.assignee') }}</dt><dd>{% if tk.assignee_name %}{{ tk.assignee_name }}{% else %}<span class="muted">{{ t('f.unassigned') }}</span>{% endif %}</dd></div>
+      {% if tk.team_name %}<div><dt>{{ t('f.team') }}</dt><dd>{{ tk.team_name }}</dd></div>{% endif %}
+      {% if staff %}<div><dt>{{ t('f.tags') }}</dt><dd>{% for g in ticket_tags %}
+        <form class="tagform" method="post" action="{{ url_for('tickets.tags', ticket_id=tk.id) }}">{{ csrf() }}<input type="hidden" name="action" value="remove"><input type="hidden" name="tag_id" value="{{ g.id }}"><span class="tagchip c{{ g.color }}">{{ g.name }}<button type="submit" class="x" aria-label="{{ t('ui.remove') }} {{ g.name }}">×</button></span></form>{% else %}<span class="muted">–</span>{% endfor %}</dd></div>{% endif %}
+      <div><dt>{{ t('f.created') }}</dt><dd>{{ tk.created_at|dt }}</dd></div>
+      <div><dt>{{ t('f.updated') }}</dt><dd>{{ tk.updated_at|dt }}</dd></div>
+      <div><dt>{{ t('f.due') }}</dt><dd>{{ tk.due_at|dt }}<br>{{ sla_cell(tk) }}</dd></div>
+      {% if tk.resolved_at %}<div><dt>{{ t('f.resolved') }}</dt><dd>{{ tk.resolved_at|dt }}</dd></div>{% endif %}
+    </dl>
+
+    {% if staff %}
+    <form class="controls" method="post" action="{{ url_for('tickets.update', ticket_id=tk.id) }}">
+      {{ csrf() }}
+      <h2>{{ t('ticket.manage') }}</h2>
+      <div class="field"><label for="u-status">{{ t('f.status') }}</label><select id="u-status" name="status">{% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if s == tk.status }}>{{ t('status.' ~ s) }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="u-prio">{{ t('f.priority') }}</label><select id="u-prio" name="priority">{% for p in PRIORITIES|reverse %}<option value="{{ p }}" {{ 'selected' if p == tk.priority }}>{{ t('prio.' ~ p) }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="u-cat">{{ t('f.category') }}</label><select id="u-cat" name="category_id">{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if c.id == tk.category_id }}>{{ cat_name(c) }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="u-team">{{ t('f.team') }}</label><select id="u-team" name="team_id"><option value="">{{ t('f.no_team') }}</option>{% for x in teams %}<option value="{{ x.id }}" {{ 'selected' if x.id == tk.team_id }}>{{ x.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="u-asg">{{ t('f.assignee') }}</label><select id="u-asg" name="assignee_id"><option value="">{{ t('f.unassigned') }}</option>{% for u in staff_list %}<option value="{{ u.id }}" {{ 'selected' if u.id == tk.assignee_id }}>{{ u.name }}</option>{% endfor %}</select></div>
+      <button class="btn btn-primary btn-block" type="submit">{{ t('ui.save') }}</button>
+    </form>
+    {% if tk.assignee_id != current_user.id %}
+    <form method="post" action="{{ url_for('tickets.assign_me', ticket_id=tk.id) }}">{{ csrf() }}<button class="btn btn-block" type="submit">{{ t('ui.assign_me') }}</button></form>
+    {% endif %}
+    <form class="controls" method="post" action="{{ url_for('tickets.tags', ticket_id=tk.id) }}">{{ csrf() }}
+      <h2>{{ t('f.tags') }}</h2>
+      <div class="field"><label for="tagname" class="sr">{{ t('tags.add') }}</label><input id="tagname" name="name" maxlength="60" list="taglist" placeholder="{{ t('tags.add') }}" autocomplete="off">
+        <datalist id="taglist">{% for g in all_tags %}<option value="{{ g.name }}">{% endfor %}</datalist></div>
+      <button class="btn btn-block" type="submit">{{ t('tags.add_btn') }}</button></form>
+    <section class="controls"><h2>{{ t('asset.linked') }}</h2>
+      {% for a in linked_assets %}<form class="tagform" method="post" action="{{ url_for('tickets.assets', ticket_id=tk.id) }}">{{ csrf() }}<input type="hidden" name="action" value="unlink"><input type="hidden" name="asset_id" value="{{ a.id }}"><a href="{{ url_for('assets.detail', aid=a.id) }}">{{ asset_no(a.id) }} {{ a.name }}</a> <button class="btn btn-sm" type="submit">{{ t('ui.remove') }}</button></form>{% else %}<p class="muted">–</p>{% endfor %}
+      {% if asset_options %}<form method="post" action="{{ url_for('tickets.assets', ticket_id=tk.id) }}" class="stack">{{ csrf() }}<label for="asset" class="sr">{{ t('asset.link') }}</label>
+        <select id="asset" name="asset">{% for a in asset_options %}<option value="{{ asset_no(a.id) }}">{{ asset_no(a.id) }} {{ a.name }}</option>{% endfor %}</select>
+        <button class="btn btn-block" type="submit">{{ t('asset.link') }}</button></form>{% endif %}</section>
+    {% if merge_candidates and not tk.merged_into %}
+    <form class="controls" method="post" action="{{ url_for('tickets.merge', ticket_id=tk.id) }}" data-confirm="{{ t('merge.confirm') }}">{{ csrf() }}
+      <h2>{{ t('merge.title') }}</h2><p class="hint">{{ t('merge.hint') }}</p>
+      <select name="target" aria-label="{{ t('merge.title') }}">{% for m in merge_candidates %}<option value="{{ m.id|fmt_no }}">{{ m.id|fmt_no }} {{ m.title }}</option>{% endfor %}</select>
+      <button class="btn btn-block" type="submit">{{ t('merge.btn') }}</button></form>
+    {% endif %}
+    {% endif %}
+    {% if current_user.role == 'admin' %}
+    <form class="controls" method="post" action="{{ url_for('tickets.delete', ticket_id=tk.id) }}" data-confirm="{{ t('ticket.delete_confirm') }}">{{ csrf() }}
+      <h2>{{ t('ticket.delete') }}</h2><p class="hint">{{ t('ticket.delete_hint') }}</p>
+      <button class="btn btn-block btn-danger" type="submit">{{ t('ticket.delete') }}</button></form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

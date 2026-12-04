@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf with context %}
+{% block title %}{{ t('twofa.setup_title') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="crumb"><a href="{{ url_for('account.profile') }}">{{ t('nav.profile') }}</a></p><h1>{{ t('twofa.setup_title') }}</h1></div></div>
+<div class="form-wide stack">
+  <ol class="steps">
+    <li>{{ t('twofa.step1') }}</li>
+    <li>{{ t('twofa.step2') }}
+      <div class="secret" role="group" aria-label="{{ t('twofa.secret') }}">
+        <span class="muted">{{ t('twofa.secret') }}</span>
+        <code id="secret">{{ secret }}</code>
+      </div>
+      <details class="hint"><summary>{{ t('twofa.uri') }}</summary><code class="wrap">{{ uri }}</code></details>
+    </li>
+    <li>{{ t('twofa.step3') }}</li>
+  </ol>
+  {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="stack" novalidate>
+    {{ csrf() }}
+    <div class="field"><label for="code">{{ t('twofa.code') }}</label>
+      <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required autofocus></div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">{{ t('twofa.enable') }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('account.profile') }}">{{ t('ui.cancel') }}</a></div>
+  </form>
+  <form method="post" data-confirm="{{ t('twofa.restart_confirm') }}">{{ csrf() }}<input type="hidden" name="action" value="restart">
+    <button class="btn btn-sm" type="submit">{{ t('twofa.restart') }}</button></form>
+</div>
+{% endblock %}

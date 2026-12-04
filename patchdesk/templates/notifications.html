@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf with context %}
+{% block title %}{{ t('nav.notifications') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.notifications') }}</h1>
+  {% if unread %}<form method="post" action="{{ url_for('account.read_all') }}">{{ csrf() }}<button class="btn" type="submit">{{ t('ui.mark_read') }}</button></form>{% endif %}</div>
+{% if rows %}
+<ul class="notes">
+  {% for n in rows %}
+  <li class="{{ '' if n.read else 'unread' }}">
+    <a href="{{ url_for('account.open_notification', nid=n.id) }}">{{ notif_text(n) }}</a>
+    <span class="muted">{{ n.created_at|dt }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty">{{ t('notif.empty') }}</p>{% endif %}
+{% endblock %}

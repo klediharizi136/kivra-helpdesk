@@ -1,0 +1,51 @@
+{% extends 'legal_layout.html' %}
+{% from '_macros.html' import v with context %}
+{% block title %}{{ t('legal.terms') }} · {{ brand.name }}{% endblock %}
+{% block legal_title %}{{ t('legal.terms') }}{% endblock %}
+{% block legal_body %}
+{% if lang == 'de' %}
+<h2>1. Gegenstand</h2>
+<p>{{ brand.name }} ist ein Ticketsystem. Betreiber ist {{ v(op.name) }} (siehe <a href="{{ url_for('legal.impressum') }}">Impressum</a>).</p>
+<h2>2. Registrierung und Freigabe</h2>
+<p>Für die Nutzung ist ein Konto nötig. Bei der Registrierung sind wahrheitsgemäße Angaben zu machen (Name, E-Mail-Adresse, Telefonnummer). Die E-Mail-Adresse muss bestätigt werden; danach gibt ein Administrator das Konto frei. Ein Anspruch auf Freigabe besteht nicht.</p>
+<h2>3. Pflichten der Nutzer</h2>
+<ul>
+<li>Zugangsdaten geheim halten und nicht weitergeben; bei Verdacht auf Missbrauch sofort melden.</li>
+<li>Keine rechtswidrigen, beleidigenden oder urheberrechtsverletzenden Inhalte in Tickets, Kommentaren oder Anhängen.</li>
+<li>Keine Schadsoftware hochladen und das System nicht stören, überlasten oder auf Sicherheitslücken testen.</li>
+<li>Keine Zugangsdaten Dritter oder besonders sensible Daten (z. B. Gesundheitsdaten, Passwörter im Klartext) in Tickets eintragen.</li>
+</ul>
+<h2>4. Sperrung</h2>
+<p>Bei Verstößen oder Missbrauch kann der Betreiber Konten sperren oder löschen und Inhalte entfernen.</p>
+<h2>5. Verfügbarkeit</h2>
+<p>Das Angebot wird ohne Gewähr für eine bestimmte Verfügbarkeit bereitgestellt. Wartungsarbeiten und Ausfälle sind möglich.</p>
+<h2>6. Haftung</h2>
+<p>Der Betreiber haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit sowie bei Verletzung von Leben, Körper und Gesundheit. Bei leichter Fahrlässigkeit haftet er nur für die Verletzung wesentlicher Vertragspflichten und beschränkt auf den vorhersehbaren, typischen Schaden. Die Haftung nach dem Produkthaftungsgesetz bleibt unberührt.</p>
+<h2>7. Kündigung und Löschung</h2>
+<p>Sie können Ihr Konto jederzeit selbst löschen (Profil → „Konto löschen“). Ihre Daten werden dann gemäß der <a href="{{ url_for('legal.privacy') }}">Datenschutzerklärung</a> gelöscht bzw. anonymisiert.</p>
+<h2>8. Änderungen, anwendbares Recht</h2>
+<p>Diese Bedingungen können mit Wirkung für die Zukunft geändert werden; über wesentliche Änderungen wird informiert. Es gilt deutsches Recht; zwingende Verbraucherschutzvorschriften des Aufenthaltsstaates bleiben unberührt.</p>
+{% else %}
+<h2>1. Scope</h2>
+<p>{{ brand.name }} is a ticketing system operated by {{ v(op.name) }} (see <a href="{{ url_for('legal.impressum') }}">Legal notice</a>).</p>
+<h2>2. Registration and approval</h2>
+<p>An account is required. You must provide truthful information (name, email address, phone number). The email address has to be confirmed; an administrator then approves the account. There is no entitlement to approval.</p>
+<h2>3. User obligations</h2>
+<ul>
+<li>Keep your credentials secret and report suspected misuse immediately.</li>
+<li>No unlawful, abusive or copyright-infringing content in tickets, comments or attachments.</li>
+<li>Do not upload malware, disrupt or overload the system, or probe it for vulnerabilities.</li>
+<li>Do not enter third parties' credentials or particularly sensitive data (e.g. health data, plain-text passwords) in tickets.</li>
+</ul>
+<h2>4. Suspension</h2>
+<p>In case of violations or misuse the operator may suspend or delete accounts and remove content.</p>
+<h2>5. Availability</h2>
+<p>The service is provided without any guaranteed availability. Maintenance and outages are possible.</p>
+<h2>6. Liability</h2>
+<p>The operator is fully liable for intent and gross negligence and for injury to life, body or health. For slight negligence the operator is liable only for breach of essential contractual obligations and limited to foreseeable, typical damage. Liability under the Product Liability Act remains unaffected.</p>
+<h2>7. Termination and deletion</h2>
+<p>You can delete your account at any time (Profile → “Delete account”). Your data is then deleted or anonymised as described in the <a href="{{ url_for('legal.privacy') }}">privacy policy</a>.</p>
+<h2>8. Changes, governing law</h2>
+<p>These terms may be changed with effect for the future; you will be informed about material changes. German law applies; mandatory consumer protection rules of your country of residence remain unaffected.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('legal.admin_title') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('legal.admin_title') }}</h1></div>
+<div class="flash flash-warn" role="note">{{ t('legal.disclaimer') }}</div>
+<form method="post" class="stack form-wide" novalidate>
+  {{ csrf() }}
+  <section class="block stack"><h2>{{ t('legal.operator') }}</h2>
+    <div class="field"><label for="name">{{ t('legal.name') }}</label><input id="name" name="name" maxlength="120" required value="{{ form.name }}">{{ field_error(errors, 'name') }}</div>
+    <div class="field"><label for="address">{{ t('legal.address') }}</label><textarea id="address" name="address" rows="3" maxlength="300" required>{{ form.address }}</textarea><p class="hint">{{ t('legal.address_hint') }}</p>{{ field_error(errors, 'address') }}</div>
+    <div class="row2"><div class="field"><label for="email">{{ t('f.email') }}</label><input id="email" name="email" type="email" required value="{{ form.email }}">{{ field_error(errors, 'email') }}</div>
+      <div class="field"><label for="phone">{{ t('f.phone') }} ({{ t('legal.optional') }})</label><input id="phone" name="phone" type="tel" maxlength="40" value="{{ form.phone }}">{{ field_error(errors, 'phone') }}</div></div>
+    <div class="field"><label for="rep">{{ t('legal.rep') }} ({{ t('legal.optional') }})</label><input id="rep" name="rep" maxlength="150" value="{{ form.rep }}"><p class="hint">{{ t('legal.rep_hint') }}</p>{{ field_error(errors, 'rep') }}</div>
+    <div class="row2"><div class="field"><label for="register">{{ t('legal.register') }} ({{ t('legal.optional') }})</label><input id="register" name="register" maxlength="150" value="{{ form.register }}" placeholder="Amtsgericht Berlin, HRB 12345">{{ field_error(errors, 'register') }}</div>
+      <div class="field"><label for="vat">{{ t('legal.vat') }} ({{ t('legal.optional') }})</label><input id="vat" name="vat" maxlength="150" value="{{ form.vat }}" placeholder="DE123456789">{{ field_error(errors, 'vat') }}</div></div>
+  </section>
+  <section class="block stack"><h2>{{ t('legal.privacy') }}</h2>
+    <div class="field"><label for="hosting">{{ t('legal.hosting') }}</label><input id="hosting" name="hosting" maxlength="150" value="{{ form.hosting }}"><p class="hint">{{ t('legal.hosting_hint', default=default_hosting) }}</p>{{ field_error(errors, 'hosting') }}</div>
+    <div class="field"><label for="retention">{{ t('legal.retention') }}</label><input id="retention" name="retention" inputmode="numeric" value="{{ form.retention }}"><p class="hint">{{ t('legal.retention_hint') }}</p>{{ field_error(errors, 'retention') }}</div>
+  </section>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">{{ t('ui.save') }}</button></div>
+</form>
+<section class="block"><h2>{{ t('legal.preview') }}</h2>
+  <ul class="plain"><li><a href="{{ url_for('legal.impressum') }}">{{ t('legal.imprint') }}</a></li><li><a href="{{ url_for('legal.privacy') }}">{{ t('legal.privacy') }}</a></li><li><a href="{{ url_for('legal.terms') }}">{{ t('legal.terms') }}</a></li></ul></section>
+{% endblock %}

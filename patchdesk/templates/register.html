@@ -1,0 +1,33 @@
+{% extends 'auth_base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('auth.register') }} · {{ brand.name }}{% endblock %}
+{% block auth_form %}
+<h1>{{ t('auth.register') }}</h1>
+<p class="lead">{{ t('auth.register_first') if first else t('auth.register_lead') }}</p>
+{% if not first %}<p class="hint">{{ t('register.approval_note') }}</p>{% endif %}
+<form method="post" class="stack" novalidate>
+  {{ csrf() }}
+  <div class="field"><label for="name">{{ t('f.name') }}</label>
+    <input id="name" name="name" autocomplete="name" required autofocus value="{{ form.name }}" {% if errors.name %}aria-invalid="true" aria-describedby="err-name"{% endif %}>
+    {{ field_error(errors, 'name') }}</div>
+  <div class="field"><label for="email">{{ t('f.email') }}</label>
+    <input id="email" name="email" type="email" autocomplete="email" required value="{{ form.email }}" {% if errors.email %}aria-invalid="true" aria-describedby="err-email"{% endif %}>
+    {{ field_error(errors, 'email') }}</div>
+  {% if not first %}<div class="field"><label for="phone">{{ t('f.phone') }}</label>
+    <input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="25" placeholder="+49 170 1234567" value="{{ form.phone }}" {% if errors.phone %}aria-invalid="true" aria-describedby="err-phone"{% endif %}>
+    <p class="hint">{{ t('hint.phone') }}</p>{{ field_error(errors, 'phone') }}</div>{% endif %}
+  <div class="field"><label for="password">{{ t('f.password') }}</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" {% if errors.password %}aria-invalid="true" aria-describedby="err-password"{% endif %}>
+    <p class="hint">{{ t('hint.password') }}</p>
+    {{ field_error(errors, 'password') }}</div>
+  <div class="field"><label for="password2">{{ t('f.password2') }}</label>
+    <input id="password2" name="password2" type="password" autocomplete="new-password" required {% if errors.password2 %}aria-invalid="true" aria-describedby="err-password2"{% endif %}>
+    {{ field_error(errors, 'password2') }}</div>
+  {% if not first %}
+  <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+  <div class="field"><label class="check"><input type="checkbox" name="accept" value="1" required {% if errors.accept %}aria-invalid="true" aria-describedby="err-accept"{% endif %}> <span>{{ t('legal.consent', privacy=url_for('legal.privacy'), terms=url_for('legal.terms'))|safe }}</span></label>{{ field_error(errors, 'accept') }}</div>
+  {% endif %}
+  <button class="btn btn-primary btn-block" type="submit">{{ t('auth.register') }}</button>
+</form>
+<p class="alt">{{ t('auth.have_account') }} <a href="{{ url_for('auth.login') }}">{{ t('auth.login') }}</a></p>
+{% endblock %}

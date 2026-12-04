@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, status_badge, meter with context %}
+{% block title %}{{ asset_no(a.id) }} {{ a.name }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="crumb"><a href="{{ url_for('assets.index') }}">{{ t('nav.assets') }}</a> · <span class="mono">{{ asset_no(a.id) }}</span></p><h1>{{ a.name }}</h1></div>
+  <div class="row-actions"><a class="btn" href="{{ url_for('assets.edit', aid=a.id) }}">{{ t('ui.edit') }}</a>
+  {% if current_user.role == 'admin' %}<form method="post" action="{{ url_for('assets.delete', aid=a.id) }}" data-confirm="{{ t('asset.delete_confirm') }}">{{ csrf() }}<button class="btn btn-danger" type="submit">{{ t('ui.delete') }}</button></form>{% endif %}</div></div>
+<div class="split">
+  <section class="block"><dl class="facts">
+    <div><dt>{{ t('asset.kind') }}</dt><dd>{{ t('asset.kind.' ~ a.kind) }}</dd></div>
+    <div><dt>{{ t('f.status') }}</dt><dd>{{ t('asset.status.' ~ a.status) }}</dd></div>
+    <div><dt>{{ t('asset.model') }}</dt><dd>{{ a.model or '–' }}</dd></div>
+    <div><dt>{{ t('asset.serial') }}</dt><dd class="mono">{{ a.serial or '–' }}</dd></div>
+    <div><dt>{{ t('asset.assigned') }}</dt><dd>{{ a.user_name or '–' }}</dd></div>
+    <div><dt>{{ t('asset.location') }}</dt><dd>{{ a.location or '–' }}</dd></div>
+    <div><dt>{{ t('asset.purchase') }}</dt><dd>{{ a.purchase_date or '–' }}</dd></div>
+    <div><dt>{{ t('asset.expires') }}</dt><dd>{% if a.expires_at %}{% set st = expiry_state(a.expires_at) %}<span class="exp {{ st }}">{{ a.expires_at }}{% if st %} · {{ t('asset.exp.' ~ st) }}{% endif %}</span>{% else %}–{% endif %}</dd></div>
+  </dl>
+  {% if a.notes %}<h2>{{ t('asset.notes') }}</h2><p class="pre">{{ a.notes }}</p>{% endif %}</section>
+  <section class="block"><h2>{{ t('asset.tickets') }}</h2>
+    {% if tickets %}<ul class="plain">{% for k in tickets %}<li>{{ status_badge(k.status) }} <a href="{{ url_for('tickets.detail', ticket_id=k.id) }}">{{ k.id|fmt_no }} {{ k.title }}</a> <span class="muted small">{{ k.updated_at|dt }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted">{{ t('asset.no_tickets') }}</p>{% endif %}</section>
+</div>
+{% endblock %}

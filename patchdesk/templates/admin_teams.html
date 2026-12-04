@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('nav.teams') }} · {{ brand.name }}{% endblock %}
+{% macro form(tm) %}
+{% set tid = tm.id if tm else '' %}
+<form method="post" class="stack" id="tf{{ tid or 'new' }}">
+  {{ csrf() }}<input type="hidden" name="id" value="{{ tid }}">
+  <div class="row2">
+    <div class="field"><label for="tn{{ tid or 'new' }}">{{ t('f.name') }}</label><input id="tn{{ tid or 'new' }}" name="name" maxlength="60" required value="{{ tm.name if tm else '' }}">
+      {% if errors.name and (errors.id|string) == (tid|string) %}<p class="field-error" role="alert">{{ errors.name }}</p>{% endif %}</div>
+    <div class="field"><label for="td{{ tid or 'new' }}">{{ t('team.description') }}</label><input id="td{{ tid or 'new' }}" name="description" maxlength="200" value="{{ tm.description if tm else '' }}"></div>
+  </div>
+  <div class="field"><label for="tc{{ tid or 'new' }}">{{ t('team.chat') }}</label><input id="tc{{ tid or 'new' }}" name="telegram_chat_id" inputmode="numeric" maxlength="22" value="{{ tm.telegram_chat_id or '' if tm else '' }}">
+    <p class="hint">{{ t('team.chat_hint') }}{% if not tg_enabled %} {{ t('tg.not_configured') }}{% endif %}</p>
+    {% if errors.chat and (errors.id|string) == (tid|string) %}<p class="field-error" role="alert">{{ errors.chat }}</p>{% endif %}</div>
+  <fieldset class="field"><legend>{{ t('team.members') }}</legend>
+    <div class="checks">{% for u in staff %}<label class="check"><input type="checkbox" name="members" value="{{ u.id }}" {{ 'checked' if tm and u.id in members.get(tm.id, []) }}> {{ u.name }}</label>{% endfor %}</div></fieldset>
+  {% if tm %}<label class="check"><input type="checkbox" name="active" value="1" {{ 'checked' if tm.active }}> {{ t('f.active') }}</label>
+  <input type="hidden" name="active" value="0">{% endif %}
+  <div><button class="btn btn-primary btn-sm" type="submit">{{ t('ui.save') }}</button></div>
+</form>
+{% endmacro %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.teams') }}</h1></div>
+<p class="muted">{{ t('team.intro') }}</p>
+{% for tm in teams %}
+<section class="block"><h2>{{ tm.name }} <span class="muted small">{{ t('team.open_tickets', n=counts.get(tm.id, 0)) }}</span></h2>{{ form(tm) }}</section>
+{% endfor %}
+<section class="block form-wide"><h2>{{ t('team.add') }}</h2>{{ form(none) }}</section>
+{% endblock %}

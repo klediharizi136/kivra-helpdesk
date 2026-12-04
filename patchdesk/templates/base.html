@@ -1,0 +1,95 @@
+{% from '_macros.html' import icon, csrf, brand_mark with context %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ brand.name }}{% endblock %}</title>
+  {% if brand.icon %}<link rel="icon" href="{{ brand.icon }}">{% else %}<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">{% endif %}
+  <link rel="manifest" href="{{ url_for('manifest') }}">
+  <meta name="theme-color" content="#16222c">
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('brand.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{{ t('a11y.skip') }}</a>
+{% set ep = request.endpoint or '' %}
+{% macro nav(active, href, label, ico, count=0) -%}
+  <a class="nav-link{% if active %} active{% endif %}" href="{{ href }}" title="{{ label }}"{% if active %} aria-current="page"{% endif %}>
+    {{ icon(ico) }}<span>{{ label }}</span>{% if count %}<b class="count" aria-label="{{ count }}">{{ count }}</b>{% endif %}
+  </a>
+{%- endmacro %}
+{% macro langswitch() -%}
+  <div class="langs" role="group" aria-label="{{ t('ui.language') }}">
+    {% for code in LANGS %}<a href="{{ url_for('auth.set_lang', code=code, next=request.full_path) }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == lang %} aria-current="true" class="on"{% endif %}>{{ code|upper }}</a>{% endfor %}
+    <button type="button" class="icon-btn" data-theme-toggle aria-label="{{ t('ui.theme') }}" title="{{ t('ui.theme') }}">{{ icon('theme') }}</button>
+  </div>
+{%- endmacro %}
+
+{% if current_user %}
+<div class="shell">
+  <aside class="rail" id="rail">
+    <a class="brand" href="{{ url_for('dashboard.index') }}">{{ brand_mark(brand) }}</a>
+    <nav class="nav" aria-label="{{ t('ui.navigation') }}">
+      {{ nav(ep.startswith('dashboard.'), url_for('dashboard.index'), t('nav.dashboard'), 'dashboard') }}
+      {{ nav(ep in ('tickets.index', 'tickets.detail'), url_for('tickets.index'), t('nav.tickets_all') if current_user.role != 'user' else t('nav.tickets_mine'), 'tickets') }}
+      {{ nav(ep == 'tickets.new', url_for('tickets.new'), t('nav.new'), 'plus') }}
+      {% if current_user.role != 'user' %}{{ nav(ep == 'tickets.board', url_for('tickets.board'), t('nav.board'), 'board') }}{% endif %}
+      {{ nav(ep.startswith('account.notif'), url_for('account.notifications'), t('nav.notifications'), 'bell', unread) }}
+      {{ nav(ep.startswith('kb.'), url_for('kb.index'), t('nav.kb'), 'book') }}
+      {% if current_user.role != 'user' %}
+      <div class="nav-group">{{ t('nav.work') }}</div>
+      {{ nav(ep.startswith('assets.'), url_for('assets.index'), t('nav.assets'), 'box') }}
+      {{ nav(ep.startswith('reports.'), url_for('reports.index'), t('nav.reports'), 'chart') }}
+      {{ nav(ep.startswith('tools.canned'), url_for('tools.canned'), t('nav.canned'), 'reply') }}
+      {{ nav(ep == 'tools.tags', url_for('tools.tags'), t('nav.tags'), 'tag') }}
+      {% endif %}
+      {% if current_user.role == 'admin' %}
+      <div class="nav-group">{{ t('nav.admin') }}</div>
+      {{ nav(ep.startswith('admin.user'), url_for('admin.users'), t('nav.users'), 'users', pending_users) }}
+      {{ nav(ep.startswith('admin.team'), url_for('admin.teams'), t('nav.teams'), 'team') }}
+      {{ nav(ep.startswith('admin.categor'), url_for('admin.categories'), t('nav.categories'), 'tag') }}
+      {{ nav(ep.startswith('admin.settings'), url_for('admin.settings_page'), t('nav.settings'), 'settings') }}
+      {{ nav(ep == 'brand.branding', url_for('brand.branding'), t('nav.branding'), 'tag') }}
+      {{ nav(ep == 'brand.email_page', url_for('brand.email_page'), t('nav.email'), 'mail') }}
+      {{ nav(ep.startswith('legal.admin'), url_for('legal.admin_page'), t('nav.legal'), 'book') }}
+      {{ nav(ep.startswith('admin.audit'), url_for('admin.audit_page'), t('nav.audit'), 'shield') }}
+      {{ nav(ep == 'admin.outbox', url_for('admin.outbox'), t('nav.outbox'), 'mail') }}
+      {% endif %}
+    </nav>
+    <div class="rail-foot">
+      <a class="me" href="{{ url_for('account.profile') }}" title="{{ current_user.name }}">
+        <span class="avatar">{{ current_user.name|initials }}</span>
+        <span class="me-text"><strong>{{ current_user.name }}</strong><small>{{ t('role.' ~ current_user.role) }}</small></span>
+      </a>
+      {{ langswitch() }}
+      <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="nav-link logout" type="submit" title="{{ t('nav.logout') }}">{{ icon('logout') }}<span>{{ t('nav.logout') }}</span></button></form>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="{{ t('ui.navigation') }}">{{ icon('menu') }}</button>
+      <form class="search" role="search" action="{{ url_for('tickets.index') }}" method="get">
+        {{ icon('search') }}<input type="search" name="q" placeholder="{{ t('ui.search') }}" aria-label="{{ t('ui.search') }}">
+        <input type="hidden" name="status" value="all">
+      </form>
+      <a class="icon-btn bell" href="{{ url_for('account.notifications') }}" aria-label="{{ t('nav.notifications') }}">{{ icon('bell') }}{% if unread %}<b class="count">{{ unread }}</b>{% endif %}</a>
+      <a class="btn btn-primary" href="{{ url_for('tickets.new') }}">{{ icon('plus') }}<span>{{ t('nav.new') }}</span></a>
+    </header>
+    <main id="main" tabindex="-1">
+      {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash flash-{{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+      {% if legal_missing and ep != 'legal.admin_page' %}<div class="flash flash-warn" role="status">{{ t('legal.missing_banner') }} <a href="{{ url_for('legal.admin_page') }}">{{ t('nav.legal') }}</a></div>{% endif %}
+      {% block content %}{% endblock %}
+      {% from '_macros.html' import legal_links with context %}{{ legal_links() }}
+    </main>
+  </div>
+</div>
+{% else %}
+{% block auth %}{% endblock %}
+{% endif %}
+</body>
+</html>

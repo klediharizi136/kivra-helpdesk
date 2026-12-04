@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('nav.canned') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.canned') }}</h1></div>
+<p class="muted">{{ t('canned.intro') }}</p>
+<form method="post" class="block stack form-wide" novalidate>
+  {{ csrf() }}<h2>{{ t('canned.add') }}</h2>
+  <div class="field"><label for="c-title">{{ t('f.title') }}</label><input id="c-title" name="title" maxlength="80" required value="{{ form.title or '' }}">{{ field_error(errors, 'title') }}</div>
+  <div class="field"><label for="c-body">{{ t('canned.body') }}</label><textarea id="c-body" name="body" rows="5" maxlength="4000" required>{{ form.body or '' }}</textarea>{{ field_error(errors, 'body') }}
+    <p class="hint">{{ t('canned.placeholders') }}</p></div>
+  <label class="check"><input type="checkbox" name="shared" value="1" {{ 'checked' if form.shared }}> {{ t('canned.shared') }}</label>
+  <div><button class="btn btn-primary" type="submit">{{ t('ui.save') }}</button></div>
+</form>
+{% for c in rows %}
+{% set mine = current_user.role == 'admin' or c.owner_id == current_user.id %}
+<section class="block stack">
+  {% if mine %}
+  <form method="post" class="stack" id="cr{{ c.id }}">{{ csrf() }}<input type="hidden" name="id" value="{{ c.id }}">
+    <div class="field"><label for="ct{{ c.id }}">{{ t('f.title') }}</label><input id="ct{{ c.id }}" name="title" maxlength="80" value="{{ c.title }}" required></div>
+    <div class="field"><label for="cb{{ c.id }}">{{ t('canned.body') }}</label><textarea id="cb{{ c.id }}" name="body" rows="4" maxlength="4000" required>{{ c.body }}</textarea></div>
+    <label class="check"><input type="checkbox" name="shared" value="1" {{ 'checked' if c.shared }}> {{ t('canned.shared') }}</label>
+    <div class="form-actions"><button class="btn btn-sm" type="submit">{{ t('ui.save') }}</button></div>
+  </form>
+  <form method="post" action="{{ url_for('tools.canned_delete', cid=c.id) }}" data-confirm="{{ t('canned.delete_confirm') }}">{{ csrf() }}<button class="btn btn-sm btn-danger" type="submit">{{ t('ui.delete') }}</button></form>
+  {% else %}<h2>{{ c.title }}</h2><p class="pre">{{ c.body }}</p>{% endif %}
+  <p class="muted small">{{ c.owner_name or '–' }} · {{ t('canned.shared') if c.shared else t('canned.private') }}</p>
+</section>
+{% else %}<p class="empty">{{ t('canned.empty') }}</p>{% endfor %}
+{% endblock %}

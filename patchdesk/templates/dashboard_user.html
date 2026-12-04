@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import led, ticket_table, icon with context %}
+{% block title %}{{ t('nav.dashboard') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('dash.hello', name=current_user.name.split()[0]) }}</h1>
+  <a class="btn btn-primary" href="{{ url_for('tickets.new') }}">{{ icon('plus') }}<span>{{ t('nav.new') }}</span></a>
+</div>
+<section class="strip" aria-label="{{ t('dash.by_status') }}">
+  {% for s in STATUSES %}
+  <a class="seg" href="{{ url_for('tickets.index', status=s) }}">
+    <span class="seg-label">{{ led(s) }}{{ t('status.' ~ s) }}</span>
+    <span class="seg-num">{{ counts[s] }}</span>
+  </a>
+  {% endfor %}
+</section>
+<section class="block">
+  <h2>{{ t('dash.recent') }}</h2>
+  {% if recent %}{{ ticket_table(recent, false) }}
+  {% else %}
+  <div class="empty">
+    <p>{{ t('dash.empty_user') }}</p>
+    <a class="btn btn-primary" href="{{ url_for('tickets.new') }}">{{ t('nav.new') }}</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf with context %}
+{% block title %}{{ t('nav.categories') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.categories') }}</h1></div>
+<div class="table-wrap">
+<table class="rack admin-table">
+  <thead><tr><th scope="col">Deutsch</th><th scope="col">English</th><th scope="col">{{ t('f.team') }}</th><th scope="col">{{ t('f.active') }}</th><th scope="col" class="hide-s">{{ t('admin.tickets') }}</th><th scope="col"><span class="sr">{{ t('ui.save') }}</span></th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+  <tr>
+    <td><form id="cf{{ c.id }}" method="post" action="{{ url_for('admin.category_save') }}">{{ csrf() }}<input type="hidden" name="id" value="{{ c.id }}"></form>
+      <input form="cf{{ c.id }}" name="name_de" value="{{ c.name_de }}" maxlength="60" required aria-label="Deutsch"></td>
+    <td><input form="cf{{ c.id }}" name="name_en" value="{{ c.name_en }}" maxlength="60" required aria-label="English"></td>
+    <td><select form="cf{{ c.id }}" name="team_id" aria-label="{{ t('f.team') }}"><option value="">–</option>{% for x in teams %}<option value="{{ x.id }}" {{ 'selected' if c.team_id == x.id }}>{{ x.name }}</option>{% endfor %}</select></td>
+    <td><label class="check"><input form="cf{{ c.id }}" type="checkbox" name="active" value="1" {{ 'checked' if c.active }}> <span class="sr">{{ t('f.active') }}</span></label></td>
+    <td class="hide-s muted">{{ c.n }}</td>
+    <td><button form="cf{{ c.id }}" class="btn btn-sm" type="submit">{{ t('ui.save') }}</button></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<form method="post" action="{{ url_for('admin.category_save') }}" class="block stack form-wide">
+  {{ csrf() }}
+  <h2>{{ t('admin.add_category') }}</h2>
+  <div class="row2">
+    <div class="field"><label for="nc-de">Deutsch</label><input id="nc-de" name="name_de" maxlength="60" required></div>
+    <div class="field"><label for="nc-en">English</label><input id="nc-en" name="name_en" maxlength="60" required></div>
+  </div>
+  <div class="field"><label for="nc-team">{{ t('team.default') }}</label><select id="nc-team" name="team_id"><option value="">–</option>{% for x in teams %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></div>
+  <div><button class="btn btn-primary" type="submit">{{ t('admin.add_category') }}</button></div>
+</form>
+{% endblock %}

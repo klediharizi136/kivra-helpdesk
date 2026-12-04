@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('kb.edit_title') if article else t('kb.new') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('kb.edit_title') if article else t('kb.new') }}</h1></div>
+<form method="post" class="stack form-wide" novalidate>
+  {{ csrf() }}
+  <div class="field"><label for="title">{{ t('f.title') }}</label>
+    <input id="title" name="title" maxlength="140" required value="{{ form.title }}" {% if errors.title %}aria-invalid="true" aria-describedby="err-title"{% endif %}>{{ field_error(errors, 'title') }}</div>
+  <div class="row2">
+    <div class="field"><label for="lang">{{ t('kb.language') }}</label>
+      <select id="lang" name="lang"><option value="de" {{ 'selected' if form.lang == 'de' }}>Deutsch</option><option value="en" {{ 'selected' if form.lang == 'en' }}>English</option></select></div>
+    <div class="field"><label for="category_id">{{ t('f.category') }}</label>
+      <select id="category_id" name="category_id"><option value="">–</option>
+        {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if form.category_id|string == c.id|string }}>{{ cat_name(c) }}</option>{% endfor %}</select>{{ field_error(errors, 'category_id') }}</div>
+  </div>
+  <div class="field"><label for="body">{{ t('kb.body') }}</label>
+    <textarea id="body" name="body" rows="16" maxlength="20000" required {% if errors.body %}aria-invalid="true" aria-describedby="err-body"{% endif %}>{{ form.body }}</textarea>
+    <p class="hint">{{ t('kb.markup_hint') }}</p>{{ field_error(errors, 'body') }}</div>
+  <label class="check"><input type="checkbox" name="published" value="1" {{ 'checked' if form.published }}> {{ t('kb.published') }}</label>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">{{ t('ui.save') }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('kb.detail', aid=article.id) if article else url_for('kb.index') }}">{{ t('ui.cancel') }}</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, meter with context %}
+{% block title %}{{ t('nav.reports') }} · {{ brand.name }}{% endblock %}
+{% macro num(v, d=1) %}{% if v is none %}–{% else %}{{ ('%.' ~ d ~ 'f')|format(v) }}{% endif %}{% endmacro %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.reports') }}</h1>
+  <div class="row-actions"><button class="btn" type="button" data-print>{{ t('ui.print') }}</button>
+  <a class="btn" href="{{ url_for('reports.export_csv', **qs) }}">{{ icon('download') }}<span>CSV</span></a>
+  <a class="btn" href="{{ url_for('reports.export_xlsx', **qs) }}">{{ icon('download') }}<span>Excel</span></a></div></div>
+<form method="get" class="filters" role="search">
+  <div class="field"><label for="from">{{ t('report.from') }}</label><input id="from" type="date" name="from" value="{{ start }}"></div>
+  <div class="field"><label for="to">{{ t('report.to') }}</label><input id="to" type="date" name="to" value="{{ end }}"></div>
+  <div class="field"><label for="team">{{ t('f.team') }}</label><select id="team" name="team"><option value="">{{ t('ui.all') }}</option>{% for x in teams %}<option value="{{ x.id }}" {{ 'selected' if ids.team == x.id }}>{{ x.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="category">{{ t('f.category') }}</label><select id="category" name="category"><option value="">{{ t('ui.all') }}</option>{% for x in categories %}<option value="{{ x.id }}" {{ 'selected' if ids.category == x.id }}>{{ cat_name(x) }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="agent">{{ t('f.assignee') }}</label><select id="agent" name="agent"><option value="">{{ t('ui.all') }}</option>{% for x in agents %}<option value="{{ x.id }}" {{ 'selected' if ids.agent == x.id }}>{{ x.name }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">{{ t('ui.filter') }}</button>
+</form>
+<p class="muted">{{ t('report.period', start=start, end=end) }}</p>
+<dl class="kpis">
+  <div><dt>{{ t('report.created') }}</dt><dd>{{ kpi.created }}</dd></div>
+  <div><dt>{{ t('report.resolved') }}</dt><dd>{{ kpi.resolved }}</dd></div>
+  <div><dt>{{ t('report.first_response') }}</dt><dd>{{ num(kpi.avg_first_response) }} <small>{{ t('unit.h') }}</small></dd></div>
+  <div><dt>{{ t('report.avg_resolution') }}</dt><dd>{{ num(kpi.avg_resolution) }} <small>{{ t('unit.h') }}</small></dd></div>
+  <div><dt>{{ t('report.sla') }}</dt><dd>{{ num(kpi.sla_pct, 0) }}{% if kpi.sla_pct is not none %} <small>%</small>{% endif %}</dd></div>
+  <div><dt>{{ t('dash.rating') }}</dt><dd>{{ num(kpi.rating) }}{% if kpi.rating is not none %} <small>/ 5 ({{ kpi.rating_n }})</small>{% endif %}</dd></div>
+  <div><dt>{{ t('report.open_now') }}</dt><dd>{{ open_now }}</dd></div>
+</dl>
+<section class="block"><h2>{{ t('report.trend') }}{% if chart.weekly %} <span class="muted small">({{ t('report.weekly') }})</span>{% endif %}</h2>
+  <svg class="chart" viewBox="0 0 {{ chart.w }} {{ chart.h }}" role="img" aria-label="{{ t('report.trend') }}">
+    {% for g in chart.grid %}<line class="grid" x1="{{ chart.left }}" x2="{{ chart.w }}" y1="{{ g.y }}" y2="{{ g.y }}"/><text class="axis" x="{{ chart.left - 6 }}" y="{{ g.y + 4 }}" text-anchor="end">{{ g.v }}</text>{% endfor %}
+    {% for b in chart.bars %}<rect class="bar-{{ b.cls }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="1"><title>{{ b.day }}: {{ b.val }} {{ t('dash.' ~ b.name) }}</title></rect>{% endfor %}
+    {% for tk in chart.ticks %}<text class="axis" x="{{ tk.x }}" y="{{ chart.base }}" text-anchor="middle">{{ tk.text }}</text>{% endfor %}
+  </svg>
+  <p class="legend"><span><i class="sw sw-c"></i>{{ t('dash.created') }}</span><span><i class="sw sw-r"></i>{{ t('dash.resolved') }}</span></p></section>
+<div class="split">
+  <section class="block"><h2>{{ t('report.by_category') }}</h2>
+    {% if by_cat %}<ul class="hbars">{% for c in by_cat %}<li><span class="hb-name">{{ c.key }}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="hb-track" width="100" height="8"/><rect class="hb-fill" width="{{ (c.created / max_cat * 100)|round(1) }}" height="8"/></svg><b>{{ c.created }}</b></li>{% endfor %}</ul>
+    {% else %}<p class="muted">–</p>{% endif %}</section>
+  <section class="block"><h2>{{ t('report.by_priority') }}</h2>
+    <ul class="hbars">{% for p in [4, 3, 2, 1] %}<li><span class="hb-name">{{ meter(p, true) }}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="hb-track" width="100" height="8"/><rect class="hb-fill p{{ p }}" width="{{ (by_prio[p].created / max_prio * 100)|round(1) }}" height="8"/></svg><b>{{ by_prio[p].created }}</b></li>{% endfor %}</ul></section>
+</div>
+{% macro grp(title, items, label) %}
+<section class="block"><h2>{{ title }}</h2>
+  {% if items %}<div class="table-wrap"><table class="rack"><thead><tr><th scope="col">{{ label }}</th><th scope="col">{{ t('report.created') }}</th><th scope="col">{{ t('report.resolved') }}</th><th scope="col">{{ t('report.avg_resolution') }} ({{ t('unit.h') }})</th><th scope="col">{{ t('report.sla') }} %</th><th scope="col">{{ t('dash.rating') }}</th></tr></thead>
+  <tbody>{% for r in items %}<tr><td>{{ r.key }}</td><td>{{ r.created }}</td><td>{{ r.resolved }}</td><td>{{ num(r.avg_resolution) }}</td><td>{{ num(r.sla_pct, 0) }}</td><td>{{ num(r.rating) }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="muted">–</p>{% endif %}</section>
+{% endmacro %}
+{{ grp(t('report.by_agent'), by_agent, t('f.assignee')) }}
+{{ grp(t('report.by_team'), by_team, t('f.team')) }}
+{% endblock %}

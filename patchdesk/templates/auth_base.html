@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, brand_mark with context %}
+{% block auth %}
+{% set pattern = ['resolved','','resolved','waiting','','resolved','open','','resolved','in_progress','','resolved','resolved','','open','','resolved','waiting','resolved','','','resolved','in_progress','resolved'] %}
+<div class="auth">
+  <section class="auth-art" aria-hidden="true">
+    <div class="brand">{{ brand_mark(brand) }}</div>
+    <div class="panel-1u">
+      <div class="panel-screws"><i></i><i></i></div>
+      <div class="ports">
+        {% for s in pattern %}<span class="port">{% if s %}<i class="led {{ s }}"></i>{% endif %}</span>{% endfor %}
+      </div>
+      <div class="panel-screws"><i></i><i></i></div>
+    </div>
+    <p class="auth-claim">{{ t('auth.tagline') }}</p>
+  </section>
+  <section class="auth-form">
+    <nav class="auth-lang" aria-label="{{ t('ui.language') }}">
+      {% for code in LANGS %}<a href="{{ url_for('auth.set_lang', code=code, next=request.full_path) }}" lang="{{ code }}"{% if code == lang %} aria-current="true" class="on"{% endif %}>{{ code|upper }}</a>{% endfor %}
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="{{ t('ui.theme') }}">{{ icon('theme') }}</button>
+    </nav>
+    <main id="main" tabindex="-1">
+      {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash flash-{{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+      {% block auth_form %}{% endblock %}
+    </main>
+    {% from '_macros.html' import legal_links with context %}{{ legal_links() }}
+  </section>
+</div>
+{% endblock %}

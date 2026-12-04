@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+instance/
+.pytest_cache/
+.vs/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+backups/
+*.db
+*.log
+secret.key
+setup-code.txt
+.env

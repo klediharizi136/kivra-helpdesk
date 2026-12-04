@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, pager with context %}
+{% block title %}{{ t('nav.kb') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.kb') }}</h1>
+  {% if staff %}<a class="btn btn-primary" href="{{ url_for('kb.new') }}">{{ icon('plus') }}<span>{{ t('kb.new') }}</span></a>{% endif %}</div>
+<form method="get" class="filters" role="search">
+  <div class="field grow"><label for="q" class="sr">{{ t('ui.search') }}</label><input id="q" type="search" name="q" value="{{ q }}" placeholder="{{ t('kb.search') }}"></div>
+  <div class="field"><label for="lang" class="sr">{{ t('kb.language') }}</label>
+    <select id="lang" name="lang"><option value="all" {{ 'selected' if lang_filter == 'all' }}>{{ t('kb.all_langs') }}</option><option value="de" {{ 'selected' if lang_filter == 'de' }}>Deutsch</option><option value="en" {{ 'selected' if lang_filter == 'en' }}>English</option></select></div>
+  <div class="field"><label for="category" class="sr">{{ t('f.category') }}</label>
+    <select id="category" name="category"><option value="">{{ t('ui.all') }}</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if args.get('category') == c.id|string }}>{{ cat_name(c) }}</option>{% endfor %}</select></div>
+  {% if staff %}<label class="check"><input type="checkbox" name="drafts" value="1" {{ 'checked' if args.get('drafts') == '1' }}> {{ t('kb.drafts_only') }}</label>{% endif %}
+  <button class="btn" type="submit">{{ t('ui.filter') }}</button>
+</form>
+{% if rows %}
+<ul class="kb-list">
+  {% for a in rows %}
+  <li class="block"><h2><a href="{{ url_for('kb.detail', aid=a.id) }}">{{ a.title }}</a>{% if not a.published %} <span class="tagchip c5">{{ t('kb.draft') }}</span>{% endif %}</h2>
+    <p class="muted">{{ a.body|excerpt }}</p>
+    <p class="meta"><span>{{ a.lang|upper }}</span>{% if a.name_de %}<span>{{ cat_name(a) }}</span>{% endif %}<span>{{ t('kb.views', n=a.views) }}</span></p></li>
+  {% endfor %}
+</ul>
+{{ pager(page, pages, 'kb.index', args) }}
+{% else %}<p class="empty">{{ t('kb.empty') }}</p>{% endif %}
+{% endblock %}

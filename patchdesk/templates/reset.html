@@ -1,0 +1,13 @@
+{% extends 'auth_base.html' %}
+{% from '_macros.html' import csrf with context %}
+{% block title %}{{ t('reset.title') }} · {{ brand.name }}{% endblock %}
+{% block auth_form %}
+<h1>{{ t('reset.title') }}</h1>
+{% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="stack" novalidate>
+  {{ csrf() }}
+  <div class="field"><label for="password">{{ t('f.password_new') }}</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required autofocus><p class="hint">{{ t('hint.password') }}</p></div>
+  <div class="field"><label for="password2">{{ t('f.password2') }}</label><input id="password2" name="password2" type="password" autocomplete="new-password" required></div>
+  <button class="btn btn-primary btn-block" type="submit">{{ t('reset.save') }}</button>
+</form>
+{% endblock %}

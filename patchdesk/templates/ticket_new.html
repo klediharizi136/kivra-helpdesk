@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('nav.new') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.new') }}</h1></div>
+<form method="post" enctype="multipart/form-data" class="stack form-wide" novalidate>
+  {{ csrf() }}
+  <div class="field"><label for="title">{{ t('f.title') }}</label>
+    <input id="title" name="title" maxlength="140" required autofocus value="{{ form.title }}" placeholder="{{ t('hint.title') }}" {% if errors.title %}aria-invalid="true" aria-describedby="err-title"{% endif %}>
+    {{ field_error(errors, 'title') }}</div>
+  <div class="row2">
+    <div class="field"><label for="category_id">{{ t('f.category') }}</label>
+      <select id="category_id" name="category_id" required {% if errors.category_id %}aria-invalid="true" aria-describedby="err-category_id"{% endif %}>
+        <option value="">{{ t('ui.choose') }}</option>
+        {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if form.category_id == c.id|string }}>{{ cat_name(c) }}</option>{% endfor %}
+      </select>{{ field_error(errors, 'category_id') }}</div>
+    <div class="field"><label for="priority">{{ t('f.priority') }}</label>
+      <select id="priority" name="priority">
+        {% for p in PRIORITIES %}<option value="{{ p }}" {{ 'selected' if form.priority == p|string }}>{{ t('prio.' ~ p) }} – {{ t('prio.hint.' ~ p) }}</option>{% endfor %}
+      </select>
+      <p class="hint">{{ t('hint.priority') }}</p>{{ field_error(errors, 'priority') }}</div>
+  </div>
+  <div id="kb-suggest" class="suggest" hidden data-url="{{ url_for('kb.suggest') }}" data-source="title"><p class="muted">{{ t('kb.suggest') }}</p><ul class="plain"></ul></div>
+  {% if my_assets %}<div class="field"><label for="asset_id">{{ t('asset.affected') }}</label><select id="asset_id" name="asset_id"><option value="">–</option>{% for a in my_assets %}<option value="{{ a.id }}" {{ 'selected' if form.asset_id == a.id|string }}>{{ asset_no(a.id) }} {{ a.name }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="field"><label for="description">{{ t('f.description') }}</label>
+    <textarea id="description" name="description" rows="9" maxlength="8000" required placeholder="{{ t('hint.description') }}" {% if errors.description %}aria-invalid="true" aria-describedby="err-description"{% endif %}>{{ form.description }}</textarea>
+    {{ field_error(errors, 'description') }}</div>
+  <div class="field"><label for="files">{{ t('f.attachments') }}</label>
+    <input id="files" name="files" type="file" multiple data-file-list="files-out">
+    <p class="hint">{{ t('hint.attachments') }}</p><ul class="file-out" id="files-out" aria-live="polite"></ul></div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">{{ t('ui.create_ticket') }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('tickets.index') }}">{{ t('ui.cancel') }}</a></div>
+</form>
+{% endblock %}

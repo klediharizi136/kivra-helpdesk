@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('asset.edit_title') if asset else t('asset.new') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('asset.edit_title') if asset else t('asset.new') }}</h1></div>
+<form method="post" class="stack form-wide" novalidate>
+  {{ csrf() }}
+  <div class="field"><label for="name">{{ t('f.name') }}</label><input id="name" name="name" maxlength="120" required value="{{ form.name }}">{{ field_error(errors, 'name') }}</div>
+  <div class="row2">
+    <div class="field"><label for="kind">{{ t('asset.kind') }}</label><select id="kind" name="kind">{% for k in kinds %}<option value="{{ k }}" {{ 'selected' if form.kind == k }}>{{ t('asset.kind.' ~ k) }}</option>{% endfor %}</select>{{ field_error(errors, 'kind') }}</div>
+    <div class="field"><label for="status">{{ t('f.status') }}</label><select id="status" name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if form.status == s }}>{{ t('asset.status.' ~ s) }}</option>{% endfor %}</select>{{ field_error(errors, 'status') }}</div>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="model">{{ t('asset.model') }}</label><input id="model" name="model" maxlength="80" value="{{ form.model }}">{{ field_error(errors, 'model') }}</div>
+    <div class="field"><label for="serial">{{ t('asset.serial') }}</label><input id="serial" name="serial" maxlength="80" value="{{ form.serial }}">{{ field_error(errors, 'serial') }}</div>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="assigned_to">{{ t('asset.assigned') }}</label><select id="assigned_to" name="assigned_to"><option value="">–</option>{% for u in users %}<option value="{{ u.id }}" {{ 'selected' if form.assigned_to == u.id|string }}>{{ u.name }}</option>{% endfor %}</select>{{ field_error(errors, 'assigned_to') }}</div>
+    <div class="field"><label for="location">{{ t('asset.location') }}</label><input id="location" name="location" maxlength="80" value="{{ form.location }}">{{ field_error(errors, 'location') }}</div>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="purchase_date">{{ t('asset.purchase') }}</label><input id="purchase_date" type="date" name="purchase_date" value="{{ form.purchase_date }}">{{ field_error(errors, 'purchase_date') }}</div>
+    <div class="field"><label for="expires_at">{{ t('asset.expires') }}</label><input id="expires_at" type="date" name="expires_at" value="{{ form.expires_at }}"><p class="hint">{{ t('asset.expires_hint') }}</p>{{ field_error(errors, 'expires_at') }}</div>
+  </div>
+  <div class="field"><label for="notes">{{ t('asset.notes') }}</label><textarea id="notes" name="notes" rows="4" maxlength="2000">{{ form.notes }}</textarea>{{ field_error(errors, 'notes') }}</div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">{{ t('ui.save') }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('assets.detail', aid=asset.id) if asset else url_for('assets.index') }}">{{ t('ui.cancel') }}</a></div>
+</form>
+{% endblock %}

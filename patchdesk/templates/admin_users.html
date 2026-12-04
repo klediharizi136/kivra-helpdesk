@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('nav.users') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.users') }} <span class="total">{{ rows|length }}</span></h1></div>
+
+{% set pending = rows|selectattr('approved', 'equalto', 0)|list %}
+{% if pending %}
+<section class="block"><h2>{{ t('users.pending') }} <span class="total">{{ pending|length }}</span></h2>
+  <div class="table-wrap"><table class="rack admin-table">
+    <thead><tr><th scope="col">{{ t('f.name') }}</th><th scope="col">{{ t('f.phone') }}</th><th scope="col">{{ t('users.email_status') }}</th><th scope="col">{{ t('f.created') }}</th><th scope="col"><span class="sr">{{ t('ui.save') }}</span></th></tr></thead>
+    <tbody>{% for u in pending %}<tr>
+      <td class="c-title"><strong>{{ u.name }}</strong><div class="sub"><span>{{ u.email }}</span></div></td>
+      <td>{{ u.phone or '–' }}</td>
+      <td>{% if u.email_verified %}<span class="tagchip c2">{{ t('users.verified_yes') }}</span>{% else %}<span class="tagchip c3">{{ t('users.verified_no') }}</span>
+        <form method="post" action="{{ url_for('admin.user_verify', uid=u.id) }}" class="inline-form" data-confirm="{{ t('users.verify_confirm') }}">{{ csrf() }}<button class="btn btn-sm" type="submit">{{ t('users.verify_manual') }}</button></form>{% endif %}</td>
+      <td class="muted">{{ u.created_at|dt }}</td>
+      <td><form method="post" action="{{ url_for('admin.user_approve', uid=u.id) }}" class="inline-form">{{ csrf() }}<button class="btn btn-sm btn-primary" type="submit">{{ t('users.approve') }}</button></form>
+        <form method="post" action="{{ url_for('admin.user_reject', uid=u.id) }}" class="inline-form" data-confirm="{{ t('users.reject_confirm') }}">{{ csrf() }}<button class="btn btn-sm btn-danger" type="submit">{{ t('users.reject') }}</button></form></td>
+    </tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+<div class="table-wrap">
+<table class="rack admin-table">
+  <thead><tr><th scope="col">{{ t('f.name') }}</th><th scope="col">{{ t('f.role') }}</th><th scope="col" class="hide-s">{{ t('admin.tickets') }}</th><th scope="col">{{ t('f.active') }}</th><th scope="col">{{ t('admin.new_password') }}</th><th scope="col"><span class="sr">{{ t('ui.save') }}</span></th></tr></thead>
+  <tbody>
+  {% for u in rows %}
+  <tr>
+    <td class="c-title"><strong>{{ u.name }}</strong><div class="sub"><span>{{ u.email }}</span>{% if u.phone %}<span>{{ u.phone }}</span>{% endif %}{% if not u.approved %}<span class="tagchip c3">{{ t('users.waiting') }}</span>{% endif %}</div></td>
+    <td><form id="uf{{ u.id }}" method="post" action="{{ url_for('admin.user_update', uid=u.id) }}">{{ csrf() }}</form>
+      <select form="uf{{ u.id }}" name="role" aria-label="{{ t('f.role') }}" {{ 'disabled' if u.id == current_user.id }}>{% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == u.role }}>{{ t('role.' ~ r) }}</option>{% endfor %}</select></td>
+    <td class="hide-s muted">{{ u.n_req }} / {{ u.n_open }}</td>
+    <td><label class="check"><input form="uf{{ u.id }}" type="checkbox" name="active" value="1" {{ 'checked' if u.active }} {{ 'disabled' if u.id == current_user.id }}> <span class="sr">{{ t('f.active') }}</span></label></td>
+    <td><input form="uf{{ u.id }}" type="password" name="password" autocomplete="new-password" minlength="8" placeholder="••••••••" aria-label="{{ t('admin.new_password') }}"></td>
+    <td><button form="uf{{ u.id }}" class="btn btn-sm" type="submit">{{ t('ui.save') }}</button>
+      {% if u.id != current_user.id and u.email[-16:] != '@deleted.invalid' %}<form method="post" action="{{ url_for('admin.user_anonymize', uid=u.id) }}" data-confirm="{{ t('delete.admin_confirm') }}" class="inline-form">{{ csrf() }}<button class="btn btn-sm btn-danger" type="submit">{{ t('delete.admin_btn') }}</button></form>{% endif %}
+      {% if u.totp_enabled %}<form method="post" action="{{ url_for('admin.user_reset_2fa', uid=u.id) }}" data-confirm="{{ t('twofa.reset_confirm') }}" class="inline-form">{{ csrf() }}<button class="btn btn-sm" type="submit">{{ t('twofa.reset') }}</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="hint">{{ t('admin.tickets_hint') }}</p>
+
+<form method="post" action="{{ url_for('admin.user_create') }}" class="block stack form-wide" novalidate>
+  {{ csrf() }}
+  <h2>{{ t('admin.add_user') }}</h2>
+  <div class="row2">
+    <div class="field"><label for="nu-name">{{ t('f.name') }}</label><input id="nu-name" name="name" value="{{ form.get('name', '') }}" required>{{ field_error(errors, 'name') }}</div>
+    <div class="field"><label for="nu-email">{{ t('f.email') }}</label><input id="nu-email" name="email" type="email" value="{{ form.get('email', '') }}" required>{{ field_error(errors, 'email') }}</div>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="nu-role">{{ t('f.role') }}</label><select id="nu-role" name="role">{% for r in roles %}<option value="{{ r }}" {{ 'selected' if form.get('role') == r }}>{{ t('role.' ~ r) }}</option>{% endfor %}</select>{{ field_error(errors, 'role') }}</div>
+    <div class="field"><label for="nu-pw">{{ t('f.password') }}</label><input id="nu-pw" name="password" type="password" autocomplete="new-password" minlength="8" required>{{ field_error(errors, 'password') }}</div>
+  </div>
+  <div><button class="btn btn-primary" type="submit">{{ t('admin.add_user') }}</button></div>
+</form>
+{% endblock %}

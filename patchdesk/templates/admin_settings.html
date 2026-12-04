@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('nav.settings') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.settings') }}</h1></div>
+<form method="post" class="stack form-wide" novalidate>
+  {{ csrf() }}
+  <section class="block stack"><h2>{{ t('settings.sla') }}</h2><p class="muted">{{ t('settings.sla_hint') }}</p>
+    <div class="row2">{% for p in [4, 3, 2, 1] %}
+      <div class="field"><label for="sla_{{ p }}">{{ t('prio.' ~ p) }} ({{ t('unit.h') }})</label><input id="sla_{{ p }}" name="sla_{{ p }}" inputmode="decimal" value="{{ sla[p] }}" required>{{ field_error(errors, 'sla_' ~ p) }}</div>{% endfor %}</div></section>
+  <section class="block stack"><h2>{{ t('settings.hours') }}</h2>
+    <label class="check"><input type="checkbox" name="bh_enabled" value="1" {{ 'checked' if cur.bh_enabled == '1' }}> {{ t('settings.bh_enabled') }}</label>
+    <p class="hint">{{ t('settings.bh_hint') }}</p>
+    <div class="row2"><div class="field"><label for="bh_start">{{ t('settings.start') }}</label><input id="bh_start" type="time" name="bh_start" value="{{ cur.bh_start }}"></div>
+      <div class="field"><label for="bh_end">{{ t('settings.end') }}</label><input id="bh_end" type="time" name="bh_end" value="{{ cur.bh_end }}"></div></div>
+    {{ field_error(errors, 'bh_time') }}
+    <fieldset class="field"><legend>{{ t('settings.days') }}</legend><div class="checks">{% for d in range(1, 8) %}<label class="check"><input type="checkbox" name="bh_days" value="{{ d }}" {{ 'checked' if d|string in days }}> {{ t('day.' ~ d) }}</label>{% endfor %}</div>{{ field_error(errors, 'bh_days') }}</fieldset>
+    <div class="field"><label for="tz">{{ t('settings.tz') }}</label><input id="tz" name="tz" value="{{ cur.tz }}" maxlength="40" required>{{ field_error(errors, 'tz') }}</div>
+    <div class="field"><label for="holidays">{{ t('settings.holidays') }}</label><textarea id="holidays" name="holidays" rows="4" placeholder="2026-12-25">{{ cur.holidays }}</textarea><p class="hint">{{ t('settings.holidays_hint') }}</p>{{ field_error(errors, 'holidays') }}</div></section>
+  <section class="block stack"><h2>{{ t('settings.security') }}</h2>
+    <label class="check"><input type="checkbox" name="require_2fa_staff" value="1" {{ 'checked' if cur.require_2fa_staff == '1' }}> {{ t('settings.require_2fa') }}</label>
+    <p class="hint">{{ t('settings.require_2fa_hint') }}</p>
+    <label class="check"><input type="checkbox" name="allow_registration" value="1" {{ 'checked' if cur.allow_registration == '1' }}> {{ t('settings.allow_reg') }}</label></section>
+  <label class="check"><input type="checkbox" name="recompute" value="1"> {{ t('settings.recompute') }}</label>
+  <section class="block"><h2>Telegram</h2><p>{{ t('tg.status_on') if tg_enabled else t('tg.status_off') }}</p></section>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">{{ t('ui.save') }}</button></div>
+</form>
+<section class="block stack form-wide"><h2>{{ t('backup.title') }}</h2>
+  <p class="muted">{{ t('backup.text') }}</p>
+  <form method="post" action="{{ url_for('admin.backup') }}">{{ csrf() }}<button class="btn" type="submit">{{ t('backup.btn') }}</button></form></section>
+{% endblock %}

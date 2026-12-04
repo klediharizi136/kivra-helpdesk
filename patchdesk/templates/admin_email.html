@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('nav.email') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.email') }}</h1></div>
+{% if test_result %}{% if test_result[0] %}<div class="flash flash-success" role="status">{{ t('mail.test_ok', to=current_user.email) }}</div>
+{% else %}<div class="flash flash-error" role="alert">{{ t('mail.test_fail') }} {{ test_result[1] }}</div>{% endif %}{% endif %}
+<form method="post" class="stack form-wide" novalidate>
+  {{ csrf() }}
+  <section class="block stack"><h2>{{ t('mail.base_url') }}</h2>
+    <div class="field"><label for="base_url">{{ t('mail.base_url') }}</label><input id="base_url" name="base_url" value="{{ form.base_url }}" placeholder="http://helpdesk.firma.local:8000">
+      <p class="hint">{{ t('mail.base_url_hint') }} {{ t('mail.current') }}: <code>{{ effective_url }}</code></p>{{ field_error(errors, 'base_url') }}</div></section>
+  <section class="block stack"><h2>{{ t('mail.smtp') }}</h2>
+    <p class="muted">{{ t('mail.status_on') if smtp_active else t('mail.status_off') }}</p>
+    {% include '_mail_fields.html' %}
+    <p class="hint">{{ t('mail.password_hint') }}</p></section>
+  <div class="form-actions"><button class="btn btn-primary" type="submit" name="action" value="save">{{ t('ui.save') }}</button>
+    <button class="btn" type="submit" name="action" value="test">{{ t('mail.test_btn') }}</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav.outbox') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.outbox') }}</h1></div>
+<p class="hint">{{ t('admin.outbox_hint') }}</p>
+{% if rows %}
+<div class="table-wrap">
+<table class="rack">
+  <thead><tr><th scope="col">{{ t('f.created') }}</th><th scope="col">{{ t('admin.to') }}</th><th scope="col">{{ t('admin.subject') }}</th><th scope="col">{{ t('f.status') }}</th></tr></thead>
+  <tbody>
+  {% for m in rows %}
+  <tr>
+    <td class="muted">{{ m.created_at|dt }}</td><td>{{ m.to_email }}</td>
+    <td class="c-title"><details><summary>{{ m.subject }}</summary><pre class="mail">{{ m.body }}</pre></details></td>
+    <td><span class="status"><i class="led {{ {'sent': 'resolved', 'failed': 'critical', 'queued': 'waiting', 'logged': 'closed'}[m.status] }}"></i>{{ t('mail.status.' ~ m.status) }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p class="empty">{{ t('admin.outbox_empty') }}</p>{% endif %}
+{% endblock %}

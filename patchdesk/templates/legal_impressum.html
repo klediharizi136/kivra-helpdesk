@@ -1,0 +1,31 @@
+{% extends 'legal_layout.html' %}
+{% from '_macros.html' import v with context %}
+{% block title %}{{ t('legal.imprint') }} · {{ brand.name }}{% endblock %}
+{% block legal_title %}{{ t('legal.imprint') }}{% endblock %}
+{% block legal_body %}
+{% if lang == 'de' %}
+<h2>Angaben gemäß § 5 DDG</h2>
+<p>{{ v(op.name) }}<br>{{ v(op.address) }}</p>
+{% if op.rep %}<p>Vertreten durch: {{ op.rep }}</p>{% endif %}
+<h2>Kontakt</h2>
+<p>E-Mail: {{ v(op.email) }}{% if op.phone %}<br>Telefon: {{ op.phone }}{% endif %}</p>
+{% if op.register or op.vat %}<h2>Registereintrag und Steuern</h2>
+<p>{% if op.register %}Handelsregister: {{ op.register }}{% endif %}{% if op.register and op.vat %}<br>{% endif %}{% if op.vat %}Umsatzsteuer-Identifikationsnummer: {{ op.vat }}{% endif %}</p>{% endif %}
+<h2>Hinweis zum Angebot</h2>
+<p>{{ brand.name }} ist ein Helpdesk- und Ticketsystem. Das Angebot dient der Meldung und Bearbeitung von IT-Anfragen.</p>
+<h2>Streitbeilegung</h2>
+<p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+{% else %}
+<h2>Provider information (§ 5 DDG, Germany)</h2>
+<p>{{ v(op.name) }}<br>{{ v(op.address) }}</p>
+{% if op.rep %}<p>Represented by: {{ op.rep }}</p>{% endif %}
+<h2>Contact</h2>
+<p>Email: {{ v(op.email) }}{% if op.phone %}<br>Phone: {{ op.phone }}{% endif %}</p>
+{% if op.register or op.vat %}<h2>Register entry and VAT</h2>
+<p>{% if op.register %}Commercial register: {{ op.register }}{% endif %}{% if op.register and op.vat %}<br>{% endif %}{% if op.vat %}VAT ID: {{ op.vat }}{% endif %}</p>{% endif %}
+<h2>About this service</h2>
+<p>{{ brand.name }} is a helpdesk and ticketing system for reporting and handling IT requests.</p>
+<h2>Dispute resolution</h2>
+<p>We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import ticket_table, icon, pager, csrf with context %}
+{% block title %}{{ t('nav.tickets_all') if current_user.role != 'user' else t('nav.tickets_mine') }} · {{ brand.name }}{% endblock %}
+{% macro page_url(p) %}{{ url_for('tickets.index', **dict(args.to_dict(), page=p)) }}{% endmacro %}
+{% block content %}
+{% set status = args.get('status', 'active') %}
+<div class="page-head">
+  <h1>{{ t('nav.tickets_all') if current_user.role != 'user' else t('nav.tickets_mine') }} <span class="total">{{ total }}</span></h1>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('tickets.export', **args.to_dict()) }}">{{ icon('download') }}<span>{{ t('ui.export') }}</span></a>
+    <a class="btn btn-primary" href="{{ url_for('tickets.new') }}">{{ icon('plus') }}<span>{{ t('nav.new') }}</span></a>
+  </div>
+</div>
+
+<form class="filters" method="get" role="search" aria-label="{{ t('ui.filters') }}">
+  <div class="field grow"><label for="q">{{ t('ui.search') }}</label><input id="q" type="search" name="q" value="{{ args.get('q', '') }}" placeholder="{{ t('ui.search_hint') }}"></div>
+  <div class="field"><label for="f-status">{{ t('f.status') }}</label>
+    <select id="f-status" name="status" data-autosubmit>
+      <option value="active" {{ 'selected' if status == 'active' }}>{{ t('filter.active') }}</option>
+      <option value="all" {{ 'selected' if status == 'all' }}>{{ t('filter.all') }}</option>
+      {% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if status == s }}>{{ t('status.' ~ s) }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label for="f-prio">{{ t('f.priority') }}</label>
+    <select id="f-prio" name="priority" data-autosubmit>
+      <option value="">{{ t('filter.any') }}</option>
+      {% for p in PRIORITIES|reverse %}<option value="{{ p }}" {{ 'selected' if args.get('priority') == p|string }}>{{ t('prio.' ~ p) }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label for="f-cat">{{ t('f.category') }}</label>
+    <select id="f-cat" name="category" data-autosubmit>
+      <option value="">{{ t('filter.any') }}</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if args.get('category') == c.id|string }}>{{ cat_name(c) }}</option>{% endfor %}
+    </select></div>
+  {% if current_user.role != 'user' %}
+  <div class="field"><label for="f-asg">{{ t('f.assignee') }}</label>
+    <select id="f-asg" name="assignee" data-autosubmit>
+      <option value="">{{ t('filter.any') }}</option>
+      <option value="me" {{ 'selected' if args.get('assignee') == 'me' }}>{{ t('filter.me') }}</option>
+      <option value="none" {{ 'selected' if args.get('assignee') == 'none' }}>{{ t('f.unassigned') }}</option>
+      {% for u in staff %}<option value="{{ u.id }}" {{ 'selected' if args.get('assignee') == u.id|string }}>{{ u.name }}</option>{% endfor %}
+    </select></div>
+  {% endif %}
+  {% if current_user.role != 'user' %}
+  <div class="field"><label for="f-team">{{ t('f.team') }}</label>
+    <select id="f-team" name="team" data-autosubmit><option value="">{{ t('filter.any') }}</option><option value="mine" {{ 'selected' if args.get('team') == 'mine' }}>{{ t('filter.my_teams') }}</option><option value="none" {{ 'selected' if args.get('team') == 'none' }}>{{ t('f.no_team') }}</option>
+      {% for x in teams %}<option value="{{ x.id }}" {{ 'selected' if args.get('team') == x.id|string }}>{{ x.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-tag">{{ t('f.tags') }}</label>
+    <select id="f-tag" name="tag" data-autosubmit><option value="">{{ t('filter.any') }}</option>{% for g in tags %}<option value="{{ g.id }}" {{ 'selected' if args.get('tag') == g.id|string }}>{{ g.name }}</option>{% endfor %}</select></div>
+  {% endif %}
+  <div class="field"><label for="f-sort">{{ t('f.sort') }}</label>
+    <select id="f-sort" name="sort" data-autosubmit>
+      {% for k in ['updated', 'created', 'priority', 'due', 'id'] %}<option value="{{ k }}" {{ 'selected' if args.get('sort', 'updated') == k }}>{{ t('sort.' ~ k) }}</option>{% endfor %}
+    </select></div>
+  <label class="check"><input type="checkbox" name="overdue" value="1" data-autosubmit {{ 'checked' if args.get('overdue') == '1' }}> {{ t('filter.overdue') }}</label>
+  <div class="filter-actions"><button class="btn" type="submit">{{ t('ui.apply') }}</button><a class="btn btn-ghost" href="{{ url_for('tickets.index') }}">{{ t('ui.reset') }}</a></div>
+</form>
+
+{% if rows %}
+{% set staffer = current_user.role != 'user' %}
+{% if staffer %}
+<form id="bulk-form" class="bulkbar" method="post" action="{{ url_for('tickets.bulk') }}" data-bulk data-confirm="{{ t('bulk.confirm') }}" data-confirm-delete="{{ t('ticket.delete_bulk_confirm') }}">
+  {{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+  <span class="muted"><span data-bulk-count>0</span> {{ t('bulk.selected') }}</span>
+  <label class="sr" for="bulk-action">{{ t('bulk.action') }}</label>
+  <select id="bulk-action" name="action" data-bulk-action><option value="">{{ t('bulk.action') }}</option>
+    <option value="status">{{ t('f.status') }}</option><option value="priority">{{ t('f.priority') }}</option><option value="assign">{{ t('f.assignee') }}</option><option value="team">{{ t('f.team') }}</option><option value="tag">{{ t('f.tags') }}</option>{% if current_user.role == 'admin' %}<option value="delete">{{ t('ticket.delete') }}</option>{% endif %}</select>
+  <select name="value" data-bulk-value="status" hidden aria-label="{{ t('f.status') }}">{% for s in STATUSES %}<option value="{{ s }}">{{ t('status.' ~ s) }}</option>{% endfor %}</select>
+  <select name="value" data-bulk-value="priority" hidden disabled aria-label="{{ t('f.priority') }}">{% for p in PRIORITIES|reverse %}<option value="{{ p }}">{{ t('prio.' ~ p) }}</option>{% endfor %}</select>
+  <select name="value" data-bulk-value="assign" hidden disabled aria-label="{{ t('f.assignee') }}"><option value="me">{{ t('filter.me') }}</option><option value="none">{{ t('f.unassigned') }}</option>{% for u in staff %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select>
+  <select name="value" data-bulk-value="team" hidden disabled aria-label="{{ t('f.team') }}"><option value="none">{{ t('f.no_team') }}</option>{% for x in teams %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select>
+  <input name="value" data-bulk-value="tag" hidden disabled maxlength="30" list="bulk-tags" placeholder="{{ t('tags.add') }}" aria-label="{{ t('f.tags') }}"><datalist id="bulk-tags">{% for g in tags %}<option value="{{ g.name }}">{% endfor %}</datalist>
+  <button class="btn btn-sm btn-primary" type="submit" >{{ t('bulk.run') }}</button>
+</form>
+{% endif %}
+{{ ticket_table(rows, staffer, row_tags, staffer) }}
+{{ pager(page, pages, 'tickets.index', args) }}
+{% else %}
+<div class="empty">
+  <p>{{ t('tickets.empty') }}</p>
+  <a class="btn btn-primary" href="{{ url_for('tickets.new') }}">{{ t('nav.new') }}</a>
+</div>
+{% endif %}
+{% endblock %}

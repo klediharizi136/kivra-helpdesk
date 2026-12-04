@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{A47C2E19-5B3D-4F86-8C10-7D2E9B6A3F45}</ProjectGuid>
+    <ProjectHome>.</ProjectHome>
+    <StartupFile>run.py</StartupFile>
+    <SearchPath>
+    </SearchPath>
+    <WorkingDirectory>.</WorkingDirectory>
+    <OutputPath>.</OutputPath>
+    <Name>Patchdesk</Name>
+    <RootNamespace>Patchdesk</RootNamespace>
+    <LaunchProvider>Standard Python launcher</LaunchProvider>
+    <EnableNativeCodeDebugging>False</EnableNativeCodeDebugging>
+    <PublishUrl>.</PublishUrl>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <DebugSymbols>true</DebugSymbols>
+    <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <DebugSymbols>true</DebugSymbols>
+    <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="backup.py" />
+    <Compile Include="create_admin.py" />
+    <Compile Include="docs-src\build_docs.py" />
+    <Compile Include="patchdesk\__init__.py" />
+    <Compile Include="patchdesk\account.py" />
+    <Compile Include="patchdesk\admin.py" />
+    <Compile Include="patchdesk\api.py" />
+    <Compile Include="patchdesk\assets.py" />
+    <Compile Include="patchdesk\audit.py" />
+    <Compile Include="patchdesk\auth.py" />
+    <Compile Include="patchdesk\brand.py" />
+    <Compile Include="patchdesk\dashboard.py" />
+    <Compile Include="patchdesk\db.py" />
+    <Compile Include="patchdesk\firstrun.py" />
+    <Compile Include="patchdesk\gdpr.py" />
+    <Compile Include="patchdesk\i18n.py" />
+    <Compile Include="patchdesk\i18n_extra.py" />
+    <Compile Include="patchdesk\kb.py" />
+    <Compile Include="patchdesk\legal.py" />
+    <Compile Include="patchdesk\mailer.py" />
+    <Compile Include="patchdesk\markup.py" />
+    <Compile Include="patchdesk\reports.py" />
+    <Compile Include="patchdesk\security.py" />
+    <Compile Include="patchdesk\seed.py" />
+    <Compile Include="patchdesk\services.py" />
+    <Compile Include="patchdesk\settings.py" />
+    <Compile Include="patchdesk\sla.py" />
+    <Compile Include="patchdesk\telegram.py" />
+    <Compile Include="patchdesk\tickets.py" />
+    <Compile Include="patchdesk\timeutil.py" />
+    <Compile Include="patchdesk\tokens.py" />
+    <Compile Include="patchdesk\tools.py" />
+    <Compile Include="patchdesk\totp.py" />
+    <Compile Include="patchdesk\xlsx.py" />
+    <Compile Include="restore.py" />
+    <Compile Include="run.py" />
+    <Compile Include="seed.py" />
+    <Compile Include="serve.py" />
+    <Compile Include="tests\conftest.py" />
+    <Compile Include="tests\test_app.py" />
+    <Compile Include="tests\test_features.py" />
+    <Compile Include="tests\test_install.py" />
+    <Compile Include="tests\test_ops.py" />
+    <Compile Include="tests\test_privacy.py" />
+    <Compile Include="tests\test_registration.py" />
+    <Compile Include="wsgi.py" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include=".gitignore" />
+    <Content Include="README.md" />
+    <Content Include="VERSION" />
+    <Content Include="docs\board-de.png" />
+    <Content Include="docs\dashboard-de.png" />
+    <Content Include="docs\dashboard-en-dark.png" />
+    <Content Include="docs\login-de.png" />
+    <Content Include="docs\mobile.png" />
+    <Content Include="docs\ticket-de.png" />
+    <Content Include="docs\tickets-de.png" />
+    <Content Include="dokumentation\01-Installationsanleitung.pdf" />
+    <Content Include="dokumentation\02-Administrator-Handbuch.pdf" />
+    <Content Include="dokumentation\03-Benutzerhandbuch.pdf" />
+    <Content Include="patchdesk\schema.sql" />
+    <Content Include="patchdesk\static\app.css" />
+    <Content Include="patchdesk\static\app.js" />
+    <Content Include="patchdesk\static\favicon.svg" />
+    <Content Include="patchdesk\static\icon-192.png" />
+    <Content Include="patchdesk\static\icon-512.png" />
+    <Content Include="patchdesk\static\theme.js" />
+    <Content Include="patchdesk\templates\_macros.html" />
+    <Content Include="patchdesk\templates\_mail_fields.html" />
+    <Content Include="patchdesk\templates\admin_audit.html" />
+    <Content Include="patchdesk\templates\admin_branding.html" />
+    <Content Include="patchdesk\templates\admin_categories.html" />
+    <Content Include="patchdesk\templates\admin_email.html" />
+    <Content Include="patchdesk\templates\admin_legal.html" />
+    <Content Include="patchdesk\templates\admin_outbox.html" />
+    <Content Include="patchdesk\templates\admin_settings.html" />
+    <Content Include="patchdesk\templates\admin_teams.html" />
+    <Content Include="patchdesk\templates\admin_users.html" />
+    <Content Include="patchdesk\templates\asset_detail.html" />
+    <Content Include="patchdesk\templates\asset_form.html" />
+    <Content Include="patchdesk\templates\assets.html" />
+    <Content Include="patchdesk\templates\auth_base.html" />
+    <Content Include="patchdesk\templates\auth_message.html" />
+    <Content Include="patchdesk\templates\base.html" />
+    <Content Include="patchdesk\templates\board.html" />
+    <Content Include="patchdesk\templates\canned.html" />
+    <Content Include="patchdesk\templates\dashboard.html" />
+    <Content Include="patchdesk\templates\dashboard_user.html" />
+    <Content Include="patchdesk\templates\error.html" />
+    <Content Include="patchdesk\templates\forgot.html" />
+    <Content Include="patchdesk\templates\kb.html" />
+    <Content Include="patchdesk\templates\kb_article.html" />
+    <Content Include="patchdesk\templates\kb_form.html" />
+    <Content Include="patchdesk\templates\legal_impressum.html" />
+    <Content Include="patchdesk\templates\legal_layout.html" />
+    <Content Include="patchdesk\templates\legal_privacy.html" />
+    <Content Include="patchdesk\templates\legal_terms.html" />
+    <Content Include="patchdesk\templates\login.html" />
+    <Content Include="patchdesk\templates\login_2fa.html" />
+    <Content Include="patchdesk\templates\notifications.html" />
+    <Content Include="patchdesk\templates\profile.html" />
+    <Content Include="patchdesk\templates\register.html" />
+    <Content Include="patchdesk\templates\register_done.html" />
+    <Content Include="patchdesk\templates\reports.html" />
+    <Content Include="patchdesk\templates\reset.html" />
+    <Content Include="patchdesk\templates\setup.html" />
+    <Content Include="patchdesk\templates\tags.html" />
+    <Content Include="patchdesk\templates\ticket.html" />
+    <Content Include="patchdesk\templates\ticket_new.html" />
+    <Content Include="patchdesk\templates\tickets.html" />
+    <Content Include="patchdesk\templates\twofa_codes.html" />
+    <Content Include="patchdesk\templates\twofa_setup.html" />
+    <Content Include="requirements-prod.txt" />
+    <Content Include="requirements.txt" />
+    <Content Include="start-telefon.bat" />
+    <Content Include="start.bat" />
+    <Content Include="tests\fixtures\schema_v1.sql" />
+    <Content Include="windows\backup.bat" />
+    <Content Include="windows\install.bat" />
+    <Content Include="windows\install.ps1" />
+    <Content Include="windows\restart-service.bat" />
+    <Content Include="windows\restore.bat" />
+    <Content Include="windows\run-server.bat" />
+    <Content Include="windows\uninstall.bat" />
+    <Content Include="windows\update.bat" />
+    <Content Include="windows\update.ps1" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
+</Project>

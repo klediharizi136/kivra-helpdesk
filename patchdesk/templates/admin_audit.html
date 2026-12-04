@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, pager with context %}
+{% block title %}{{ t('nav.audit') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.audit') }}</h1>
+  <a class="btn" href="{{ url_for('admin.audit_csv', **args.to_dict()) }}">{{ icon('download') }}<span>{{ t('ui.export') }}</span></a></div>
+<form method="get" class="filters" role="search">
+  <div class="field grow"><label for="q" class="sr">{{ t('ui.search') }}</label><input id="q" type="search" name="q" value="{{ args.get('q', '') }}" placeholder="{{ t('audit.search') }}"></div>
+  <div class="field"><label for="action" class="sr">{{ t('audit.action') }}</label><select id="action" name="action"><option value="">{{ t('audit.action') }}: {{ t('ui.all') }}</option>{% for a in actions %}<option value="{{ a }}" {{ 'selected' if args.get('action') == a }}>{{ a }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="from" class="sr">{{ t('report.from') }}</label><input id="from" type="date" name="from" value="{{ args.get('from', '') }}"></div>
+  <div class="field"><label for="to" class="sr">{{ t('report.to') }}</label><input id="to" type="date" name="to" value="{{ args.get('to', '') }}"></div>
+  <button class="btn" type="submit">{{ t('ui.filter') }}</button>
+</form>
+<p class="muted">{{ t('audit.total', n=total) }}</p>
+{% if rows %}
+<div class="table-wrap"><table class="rack">
+  <thead><tr><th scope="col">{{ t('audit.time') }}</th><th scope="col">{{ t('audit.user') }}</th><th scope="col">{{ t('audit.action') }}</th><th scope="col" class="hide-s">{{ t('audit.details') }}</th><th scope="col" class="hide-s">IP</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td class="nowrap">{{ r.created_at|dt }}</td><td>{{ r.user_name or '–' }}</td><td><code>{{ r.action }}</code>{% if r.entity %} <span class="muted small">{{ r.entity }}{% if r.entity_id %} #{{ r.entity_id }}{% endif %}</span>{% endif %}</td><td class="hide-s">{{ r.details }}</td><td class="hide-s mono">{{ r.ip }}</td></tr>{% endfor %}</tbody></table></div>
+{{ pager(page, pages, 'admin.audit_page', args) }}
+{% else %}<p class="empty">{{ t('audit.empty') }}</p>{% endif %}
+{% endblock %}

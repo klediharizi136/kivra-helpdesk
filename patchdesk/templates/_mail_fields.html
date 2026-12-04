@@ -1,0 +1,7 @@
+{% from '_macros.html' import field_error with context %}
+<div class="row2"><div class="field"><label for="smtp_host">{{ t('mail.host') }}</label><input id="smtp_host" name="smtp_host" value="{{ form.smtp_host }}" placeholder="smtp.gmail.com" autocomplete="off">{{ field_error(errors, 'smtp_host') }}</div>
+  <div class="field"><label for="smtp_port">{{ t('mail.port') }}</label><input id="smtp_port" name="smtp_port" inputmode="numeric" value="{{ form.smtp_port }}">{{ field_error(errors, 'smtp_port') }}</div></div>
+<div class="row2"><div class="field"><label for="smtp_user">{{ t('mail.user') }}</label><input id="smtp_user" name="smtp_user" value="{{ form.smtp_user }}" autocomplete="off"></div>
+  <div class="field"><label for="smtp_password">{{ t('mail.password') }}</label><input id="smtp_password" name="smtp_password" type="password" autocomplete="new-password" placeholder="{{ '••••••••' if has_password }}"></div></div>
+<div class="field"><label for="mail_from">{{ t('mail.from') }}</label><input id="mail_from" name="mail_from" value="{{ form.mail_from }}" placeholder="helpdesk@firma.de">{{ field_error(errors, 'mail_from') }}</div>
+<label class="check"><input type="checkbox" name="smtp_starttls" value="1" {{ 'checked' if form.smtp_starttls != '0' }}> {{ t('mail.starttls') }}</label>

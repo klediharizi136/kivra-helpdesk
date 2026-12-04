@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('nav.profile') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.profile') }}</h1></div>
+<div class="split">
+  <form method="post" class="stack block" novalidate>
+    {{ csrf() }}<input type="hidden" name="action" value="profile">
+    <h2>{{ t('profile.data') }}</h2>
+    <div class="field"><label for="email">{{ t('f.email') }}</label><input id="email" value="{{ current_user.email }}" disabled></div>
+    <div class="field"><label for="name">{{ t('f.name') }}</label><input id="name" name="name" value="{{ current_user.name }}" required {% if errors.name %}aria-invalid="true" aria-describedby="err-name"{% endif %}>{{ field_error(errors, 'name') }}</div>
+    <div class="field"><label for="lang">{{ t('ui.language') }}</label>
+      <select id="lang" name="lang">{% for code in LANGS %}<option value="{{ code }}" {{ 'selected' if code == current_user.lang }}>{{ t('lang.' ~ code) }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="phone">{{ t('f.phone') }}</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="25" value="{{ current_user.phone or '' }}" {% if errors.phone %}aria-invalid="true" aria-describedby="err-phone"{% endif %}>{{ field_error(errors, 'phone') }}</div>
+    <label class="check"><input type="checkbox" name="email_notify" value="1" {{ 'checked' if current_user.email_notify }}> {{ t('profile.email_notify') }}</label>
+    <div class="field"><label for="tgchat">{{ t('tg.chat_id') }}</label><input id="tgchat" name="telegram_chat_id" inputmode="numeric" maxlength="22" value="{{ current_user.telegram_chat_id or '' }}" {% if errors.telegram_chat_id %}aria-invalid="true" aria-describedby="err-telegram_chat_id"{% endif %}>
+      <p class="hint">{{ t('tg.chat_hint') }}{% if not tg_enabled %} {{ t('tg.not_configured') }}{% endif %}</p>{{ field_error(errors, 'telegram_chat_id') }}</div>
+    <label class="check"><input type="checkbox" name="telegram_notify" value="1" {{ 'checked' if current_user.telegram_notify }}> {{ t('tg.notify') }}</label>
+    <div><button class="btn btn-primary" type="submit">{{ t('ui.save') }}</button></div>
+  </form>
+  {% if current_user.telegram_chat_id and tg_enabled %}<form method="post" action="{{ url_for('account.telegram_test') }}" class="block">{{ csrf() }}<button class="btn" type="submit">{{ t('tg.test') }}</button></form>{% endif %}
+  <form method="post" class="stack block" novalidate>
+    {{ csrf() }}<input type="hidden" name="action" value="password">
+    <h2>{{ t('profile.password') }}</h2>
+    <div class="field"><label for="current">{{ t('f.password_current') }}</label><input id="current" name="current" type="password" autocomplete="current-password" required {% if errors.current %}aria-invalid="true" aria-describedby="err-current"{% endif %}>{{ field_error(errors, 'current') }}</div>
+    <div class="field"><label for="new">{{ t('f.password_new') }}</label><input id="new" name="new" type="password" autocomplete="new-password" minlength="8" required {% if errors.new %}aria-invalid="true" aria-describedby="err-new"{% endif %}><p class="hint">{{ t('hint.password') }}</p>{{ field_error(errors, 'new') }}</div>
+    <div class="field"><label for="new2">{{ t('f.password2') }}</label><input id="new2" name="new2" type="password" autocomplete="new-password" required {% if errors.new2 %}aria-invalid="true" aria-describedby="err-new2"{% endif %}>{{ field_error(errors, 'new2') }}</div>
+    <div><button class="btn" type="submit">{{ t('profile.change_password') }}</button></div>
+  </form>
+</div>
+<section class="block stack form-wide"><h2>{{ t('twofa.title') }}</h2>
+  {% if current_user.totp_enabled %}
+  <p><span class="tagchip c3">{{ t('twofa.on') }}</span> {{ t('twofa.on_text') }}</p>
+  <form method="post" action="{{ url_for('account.twofa_recovery') }}" class="stack">{{ csrf() }}
+    <div class="field"><label for="rp">{{ t('f.password_current') }}</label><input id="rp" name="password" type="password" autocomplete="current-password" required></div>
+    <div><button class="btn" type="submit">{{ t('twofa.new_codes') }}</button></div></form>
+  <form method="post" action="{{ url_for('account.twofa_disable') }}" class="stack" data-confirm="{{ t('twofa.disable_confirm') }}">{{ csrf() }}
+    <div class="row2"><div class="field"><label for="dp">{{ t('f.password_current') }}</label><input id="dp" name="password" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="dc">{{ t('twofa.code') }}</label><input id="dc" name="code" inputmode="numeric" autocomplete="one-time-code" required></div></div>
+    <div><button class="btn btn-danger" type="submit">{{ t('twofa.disable') }}</button></div></form>
+  {% else %}
+  <p class="muted">{{ t('twofa.off_text') }}</p>
+  <div><a class="btn btn-primary" href="{{ url_for('account.twofa') }}">{{ t('twofa.setup') }}</a></div>
+  {% endif %}
+</section>
+<section class="block stack form-wide"><h2>{{ t('delete.title') }}</h2>
+  <p class="muted">{{ t('delete.export_text') }}</p>
+  <div><a class="btn" href="{{ url_for('account.export_data') }}">{{ t('delete.export_btn') }}</a></div>
+  <form method="post" action="{{ url_for('account.delete_account') }}" class="stack" data-confirm="{{ t('delete.confirm_dialog') }}">{{ csrf() }}
+    <p>{{ t('delete.text') }}</p>
+    <div class="field"><label for="delpw">{{ t('f.password_current') }}</label><input id="delpw" name="password" type="password" autocomplete="current-password" required></div>
+    <label class="check"><input type="checkbox" name="confirm" value="1" required> {{ t('delete.checkbox') }}</label>
+    <div><button class="btn btn-danger" type="submit">{{ t('delete.btn') }}</button></div></form>
+</section>
+{% if devices %}<section class="block"><h2>{{ t('profile.devices') }}</h2>
+  <ul class="plain">{% for d in devices %}<li><span class="mono">{{ asset_no(d.id) }}</span> {{ d.name }}{% if d.model %} · {{ d.model }}{% endif %} <span class="muted">({{ t('asset.kind.' ~ d.kind) }})</span></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

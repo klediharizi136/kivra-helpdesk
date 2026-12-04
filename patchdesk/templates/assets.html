@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, pager with context %}
+{% block title %}{{ t('nav.assets') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.assets') }}</h1>
+  <div class="row-actions"><a class="btn" href="{{ url_for('assets.export', **args.to_dict()) }}">{{ icon('download') }}<span>{{ t('ui.export') }}</span></a>
+  <a class="btn btn-primary" href="{{ url_for('assets.new') }}">{{ icon('plus') }}<span>{{ t('asset.new') }}</span></a></div></div>
+<form method="get" class="filters" role="search">
+  <div class="field grow"><label for="q" class="sr">{{ t('ui.search') }}</label><input id="q" type="search" name="q" value="{{ args.get('q', '') }}" placeholder="{{ t('asset.search') }}"></div>
+  <div class="field"><label for="kind" class="sr">{{ t('asset.kind') }}</label><select id="kind" name="kind"><option value="">{{ t('asset.kind') }}: {{ t('ui.all') }}</option>
+    {% for k in kinds %}<option value="{{ k }}" {{ 'selected' if args.get('kind') == k }}>{{ t('asset.kind.' ~ k) }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="status" class="sr">{{ t('f.status') }}</label><select id="status" name="status"><option value="">{{ t('f.status') }}: {{ t('ui.all') }}</option>
+    {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if args.get('status') == s }}>{{ t('asset.status.' ~ s) }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="assigned" class="sr">{{ t('asset.assigned') }}</label><select id="assigned" name="assigned"><option value="">{{ t('asset.assigned') }}: {{ t('ui.all') }}</option><option value="none" {{ 'selected' if args.get('assigned') == 'none' }}>{{ t('asset.unassigned') }}</option>
+    {% for u in users %}<option value="{{ u.id }}" {{ 'selected' if args.get('assigned') == u.id|string }}>{{ u.name }}</option>{% endfor %}</select></div>
+  <label class="check"><input type="checkbox" name="expiring" value="1" {{ 'checked' if args.get('expiring') == '1' }}> {{ t('asset.expiring_only') }}</label>
+  <button class="btn" type="submit">{{ t('ui.filter') }}</button>
+</form>
+{% if rows %}
+<div class="table-wrap"><table class="rack">
+  <thead><tr><th scope="col">{{ t('f.no') }}</th><th scope="col">{{ t('f.name') }}</th><th scope="col">{{ t('asset.kind') }}</th><th scope="col">{{ t('f.status') }}</th><th scope="col" class="hide-s">{{ t('asset.assigned') }}</th><th scope="col" class="hide-s">{{ t('asset.expires') }}</th></tr></thead>
+  <tbody>{% for a in rows %}
+  <tr><td class="mono">{{ asset_no(a.id) }}</td>
+    <td><a href="{{ url_for('assets.detail', aid=a.id) }}">{{ a.name }}</a>{% if a.model %}<div class="muted small">{{ a.model }}</div>{% endif %}</td>
+    <td>{{ t('asset.kind.' ~ a.kind) }}</td><td>{{ t('asset.status.' ~ a.status) }}</td>
+    <td class="hide-s">{{ a.user_name or '–' }}</td>
+    <td class="hide-s">{% if a.expires_at %}{% set st = expiry_state(a.expires_at) %}<span class="exp {{ st }}">{{ a.expires_at }}{% if st %} · {{ t('asset.exp.' ~ st) }}{% endif %}</span>{% else %}–{% endif %}</td></tr>
+  {% endfor %}</tbody></table></div>
+{{ pager(page, pages, 'assets.index', args) }}
+{% else %}<p class="empty">{{ t('asset.empty') }}</p>{% endif %}
+{% endblock %}

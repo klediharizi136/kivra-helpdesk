@@ -1,0 +1,45 @@
+{% extends 'auth_base.html' %}
+{% from '_macros.html' import csrf, field_error with context %}
+{% block title %}{{ t('setup.title') }} · {{ brand.name }}{% endblock %}
+{% block auth_form %}
+<h1>{{ t('setup.title') }}</h1>
+<p class="lead">{{ t('setup.lead') }}</p>
+<form method="post" class="stack" novalidate>
+  {{ csrf() }}
+  <div class="field"><label for="code">{{ t('setup.code') }}</label>
+    <input id="code" name="code" required autofocus autocomplete="off" value="{{ form.code }}" placeholder="XXXX-XXXX">
+    <p class="hint">{{ t('setup.code_hint') }}</p>{{ field_error(errors, 'code') }}</div>
+  <h2>{{ t('setup.company') }}</h2>
+  <div class="field"><label for="brand_name">{{ t('brand.name') }}</label>
+    <input id="brand_name" name="brand_name" required maxlength="40" value="{{ form.brand_name }}">{{ field_error(errors, 'brand_name') }}</div>
+  <div class="field"><label for="brand_color">{{ t('brand.color') }}</label>
+    <input id="brand_color" name="brand_color" type="color" value="{{ form.brand_color }}">{{ field_error(errors, 'brand_color') }}
+    <p class="hint">{{ t('setup.logo_later') }}</p></div>
+  <h2>{{ t('setup.legal') }}</h2>
+  <p class="hint">{{ t('setup.legal_hint') }}</p>
+  <div class="field"><label for="legal_address">{{ t('legal.address') }}</label><textarea id="legal_address" name="legal_address" rows="3" maxlength="300" required>{{ form.legal_address }}</textarea><p class="hint">{{ t('legal.address_hint') }}</p>{{ field_error(errors, 'legal_address') }}</div>
+  <div class="field"><label for="legal_email">{{ t('setup.legal_email') }}</label><input id="legal_email" name="legal_email" type="email" value="{{ form.legal_email }}"><p class="hint">{{ t('setup.legal_email_hint') }}</p>{{ field_error(errors, 'legal_email') }}</div>
+  <h2>{{ t('setup.admin') }}</h2>
+  <div class="field"><label for="name">{{ t('f.name') }}</label>
+    <input id="name" name="name" autocomplete="name" required maxlength="80" value="{{ form.name }}">{{ field_error(errors, 'name') }}</div>
+  <div class="field"><label for="email">{{ t('f.email') }}</label>
+    <input id="email" name="email" type="email" autocomplete="email" required value="{{ form.email }}">{{ field_error(errors, 'email') }}</div>
+  <div class="field"><label for="password">{{ t('f.password') }}</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+    <p class="hint">{{ t('hint.password') }}</p>{{ field_error(errors, 'password') }}</div>
+  <div class="field"><label for="password2">{{ t('f.password2') }}</label>
+    <input id="password2" name="password2" type="password" autocomplete="new-password" required>{{ field_error(errors, 'password2') }}</div>
+  <div class="field"><label for="lang">{{ t('ui.language') }}</label>
+    <select id="lang" name="lang">{% for code in languages %}<option value="{{ code }}" {{ 'selected' if form.lang == code }}>{{ code|upper }}</option>{% endfor %}</select></div>
+  <h2>{{ t('setup.access') }}</h2>
+  <label class="check"><input type="checkbox" name="allow_registration" value="1" {{ 'checked' if form.allow_registration == '1' }}> {{ t('setup.allow_reg') }}</label>
+  <p class="hint">{{ t('setup.allow_reg_hint') }}</p>
+  <div class="field"><label for="base_url">{{ t('mail.base_url') }}</label>
+    <input id="base_url" name="base_url" value="{{ form.base_url }}" placeholder="http://helpdesk.firma.local:8000">
+    <p class="hint">{{ t('mail.base_url_hint') }}</p>{{ field_error(errors, 'base_url') }}</div>
+  <h2>{{ t('setup.mail') }}</h2>
+  <p class="hint">{{ t('setup.mail_hint') }}</p>
+  {% include '_mail_fields.html' %}
+  <button class="btn btn-primary btn-block" type="submit">{{ t('setup.finish') }}</button>
+</form>
+{% endblock %}

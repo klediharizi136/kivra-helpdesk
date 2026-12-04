@@ -1,0 +1,7 @@
+{% extends 'auth_base.html' %}
+{% block title %}{{ title }} · {{ brand.name }}{% endblock %}
+{% block auth_form %}
+<h1>{{ title }}</h1>
+<div class="flash {{ 'flash-success' if ok else 'flash-error' }}" role="status">{{ text }}</div>
+<p class="alt"><a class="btn btn-primary" href="{{ url_for('auth.login') }}">{{ t('auth.login') }}</a></p>
+{% endblock %}

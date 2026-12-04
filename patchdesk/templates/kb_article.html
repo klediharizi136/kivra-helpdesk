@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf with context %}
+{% block title %}{{ a.title }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="crumb"><a href="{{ url_for('kb.index') }}">{{ t('nav.kb') }}</a></p><h1>{{ a.title }}</h1></div>
+  <div class="row-actions">
+    {% if can_edit %}<a class="btn" href="{{ url_for('kb.edit', aid=a.id) }}">{{ t('ui.edit') }}</a>{% endif %}
+    {% if can_delete %}<form method="post" action="{{ url_for('kb.delete', aid=a.id) }}" data-confirm="{{ t('kb.delete_confirm') }}">{{ csrf() }}<button class="btn btn-danger" type="submit">{{ t('ui.delete') }}</button></form>{% endif %}
+  </div></div>
+<p class="meta"><span>{{ a.lang|upper }}</span>{% if a.name_de %}<span>{{ cat_name(a) }}</span>{% endif %}{% if a.author %}<span>{{ a.author }}</span>{% endif %}<span>{{ a.updated_at|dt }}</span>{% if not a.published %}<span class="tagchip c5">{{ t('kb.draft') }}</span>{% endif %}</p>
+<div class="split">
+  <article class="block prose">{{ a.body|markup }}</article>
+  <aside class="block"><h2>{{ t('kb.related') }}</h2>
+    {% if related %}<ul class="plain">{% for r in related %}<li><a href="{{ url_for('kb.detail', aid=r.id) }}">{{ r.title }}</a></li>{% endfor %}</ul>
+    {% else %}<p class="muted">–</p>{% endif %}
+    <p><a class="btn" href="{{ url_for('tickets.new') }}">{{ t('kb.still_need_help') }}</a></p></aside>
+</div>
+{% endblock %}

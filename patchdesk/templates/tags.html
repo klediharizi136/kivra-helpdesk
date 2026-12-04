@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, tag_chip with context %}
+{% block title %}{{ t('nav.tags') }} · {{ brand.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('nav.tags') }}</h1></div>
+<p class="muted">{{ t('tags.intro') }}</p>
+{% if rows %}
+<div class="table-wrap"><table class="rack admin-table">
+  <thead><tr><th scope="col">{{ t('f.name') }}</th><th scope="col">{{ t('tags.color') }}</th><th scope="col" class="hide-s">{{ t('admin.tickets') }}</th><th scope="col"><span class="sr">{{ t('ui.save') }}</span></th></tr></thead>
+  <tbody>{% for g in rows %}
+  <tr>
+    <td>{% if current_user.role == 'admin' %}<form id="tg{{ g.id }}" method="post" action="{{ url_for('tools.tag_save', tid=g.id) }}">{{ csrf() }}</form>
+      <input form="tg{{ g.id }}" name="name" value="{{ g.name }}" maxlength="30" required aria-label="{{ t('f.name') }}">
+      {% else %}{{ tag_chip(g) }}{% endif %}</td>
+    <td>{% if current_user.role == 'admin' %}<select form="tg{{ g.id }}" name="color" aria-label="{{ t('tags.color') }}">{% for c in range(1, 7) %}<option value="{{ c }}" {{ 'selected' if g.color == c }}>{{ t('tags.c' ~ c) }}</option>{% endfor %}</select>{% else %}–{% endif %}</td>
+    <td class="hide-s"><a href="{{ url_for('tickets.index', tag=g.id, status='all') }}">{{ g.n }}</a></td>
+    <td>{% if current_user.role == 'admin' %}<button form="tg{{ g.id }}" class="btn btn-sm" type="submit">{{ t('ui.save') }}</button>
+      <button form="tg{{ g.id }}" class="btn btn-sm btn-danger" type="submit" name="action" value="delete" data-confirm="{{ t('tags.delete_confirm') }}">{{ t('ui.delete') }}</button>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">{{ t('tags.empty') }}</p>{% endif %}
+{% endblock %}

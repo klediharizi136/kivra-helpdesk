@@ -1,0 +1,13 @@
+{% extends 'auth_base.html' %}
+{% from '_macros.html' import csrf with context %}
+{% block title %}{{ t('forgot.title') }} · {{ brand.name }}{% endblock %}
+{% block auth_form %}
+<h1>{{ t('forgot.title') }}</h1>
+<p class="lead">{{ t('forgot.lead') }}</p>
+<form method="post" class="stack" novalidate>
+  {{ csrf() }}
+  <div class="field"><label for="email">{{ t('f.email') }}</label><input id="email" name="email" type="email" autocomplete="email" required autofocus></div>
+  <button class="btn btn-primary btn-block" type="submit">{{ t('forgot.send') }}</button>
+</form>
+<p class="alt"><a href="{{ url_for('auth.login') }}">{{ t('twofa.back') }}</a></p>
+{% endblock %}

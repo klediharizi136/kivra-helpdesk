@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><h1>{% block legal_title %}{% endblock %}</h1></div>
+<article class="legal prose">{{ self.legal_body() }}
+  <p class="muted small">{{ t('legal.updated') }}: {{ op.updated }}</p></article>
+{% endblock %}
+{% block auth %}
+{% from '_macros.html' import icon, brand_mark with context %}
+<div class="legal-page">
+  <header class="legal-bar"><div class="legal-bar-in">
+    <a class="legal-brand" href="{{ url_for('auth.login') }}">{{ brand_mark(brand) }}</a>
+    <div class="legal-tools">
+      {% for code in LANGS %}<a class="lang-pill{{ ' on' if code == lang }}" href="{{ url_for('auth.set_lang', code=code, next=request.path) }}" lang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ code|upper }}</a>{% endfor %}
+      <button type="button" class="icon-btn legal-theme" data-theme-toggle aria-label="{{ t('ui.theme') }}">{{ icon('theme') }}</button>
+    </div></div></header>
+  <main id="main" class="legal-main" tabindex="-1">
+    <nav class="legal-tabs" aria-label="{{ t('legal.privacy') }}">
+      <a href="{{ url_for('legal.impressum') }}"{% if request.endpoint == 'legal.impressum' %} aria-current="page"{% endif %}>{{ t('legal.imprint') }}</a>
+      <a href="{{ url_for('legal.privacy') }}"{% if request.endpoint == 'legal.privacy' %} aria-current="page"{% endif %}>{{ t('legal.privacy') }}</a>
+      <a href="{{ url_for('legal.terms') }}"{% if request.endpoint == 'legal.terms' %} aria-current="page"{% endif %}>{{ t('legal.terms') }}</a>
+    </nav>
+    <h1 class="legal-title">{{ self.legal_title() }}</h1>
+    <article class="legal prose">{{ self.legal_body() }}</article>
+    <p class="legal-stand">{{ t('legal.updated') }}: {{ op.updated }}</p>
+  </main>
+  <footer class="legal-foot"><a href="{{ url_for('auth.login') }}">← {{ brand.name }}</a></footer>
+</div>
+{% endblock %}
